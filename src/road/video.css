@@ -1,0 +1,22 @@
+.scene{margin:16px auto;max-width:960px;background:#171a1e;color:white;border-radius:16px;overflow:hidden}
+.screen{display:block;width:100%;position:relative;overflow:hidden}
+.screen:active{scale:1}
+.screen:focus-visible{outline-offset:-4px}
+.screen canvas{display:block;width:100%;aspect-ratio:16/9}
+.screen .btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
+.bonnet{position:absolute;bottom:-9%;height:16%;left:-12%;width:118%;background:linear-gradient(165deg,#506170,#202931 28%,#0f151b 32%);border-radius:48% 49% 0 0;border-top:2px solid #81909c}
+.strip{display:flex;min-height:32px;align-items:center;gap:5px;color:#ff5045;padding:6px 16px;overflow:hidden}
+.strip small{margin-left:auto;color:white}
+.scene input{width:95%;display:block;margin:2px auto 16px}
+.signal{position:absolute;top:8%;left:5%;background:#075b37;padding:5px 12px;border-radius:6px}
+.clipGrid{display:grid;grid-template-columns:1fr 1fr;gap:0 26px}
+.attempt .scene{max-width:min(100%,960px,calc((100dvh - 260px)*1.7778))}
+.official{margin:22px 0 32px;padding:20px 24px;background:#eff6fb;border-radius:16px}
+.official h3{font-size:21px}
+.official p{margin:7px 0 12px}
+@media(max-height:550px) and (orientation:landscape){
+ body:has(.attempt) header,.attempt .between,.attempt p{display:none}
+ .page.attempt,.attempt .scene{margin:0 auto}
+ .attempt .scene{max-width:calc((100dvh - 35px)*1.7778)}
+}
+@media(max-width:650px){.clipGrid{grid-template-columns:1fr}}

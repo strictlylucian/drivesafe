@@ -1,0 +1,65 @@
+export const road={
+'Hazard awareness':`
+A football rolls out from behind a parked van. What should you anticipate?|A child may follow|The road is clear|The van will reverse|The ball will stop at the centre line|Slow immediately and prepare to stop before the gap.
+What turns a parked car into a developing hazard?|It begins pulling into your path|Its boot is closed|It has a towbar|Its paint is dark|A developing hazard would require a change of speed or direction.
+Why might a cyclist suddenly move towards the centre of the lane?|To avoid a drain or pothole|To signal you through|To request a lift|To make you accelerate|Allow room for changes of course caused by surface defects.
+You see a line of brake lights on the crest of a hill. What should you do?|Check mirrors and slow early|Move out to overtake|Keep speed until you reach the queue|Flash your lights|The queue could extend beyond your view.
+A medicine may cause drowsiness. What should you do before driving?|Check with a pharmacist or doctor and avoid driving if impaired|Drink coffee to cancel the effect|Drive only on fast roads|Take twice the dose before sleep|Even prescribed medicines can make driving unsafe.
+Low sunlight shines directly ahead. How should you respond?|Use the visor and reduce speed to suit visibility|Look down at the dashboard|Follow the tail lights closely|Drive faster to leave the glare|Glare hides signals and vulnerable road users.
+A car waits at a side road with its wheels beginning to roll. What should you do?|Prepare to slow or stop|Assume the driver has seen you|Accelerate past the junction|Maintain speed and stare at the driver|Rolling wheels can reveal movement before the whole car visibly moves.
+What makes the first rain after dry weather hazardous?|Surface deposits can make the road slippery|Brakes stop working completely|Tyres instantly lose pressure|Traffic lights change faster|Dust and oil mix with rain and reduce grip.
+Where might ice remain longest on a sunny day?|A shaded bend under trees|An exposed sunny straight|A heated garage|A dry tunnel centre|Shaded surfaces can stay frozen after the surrounding road thaws.
+What is a risk beside a parked taxi with passengers?|A door may open into your path|Its engine may sound louder|Its tyres may be cold|It will always turn right|Leave enough room for doors and people stepping out.
+When is alcohol from the previous night a concern?|It can still impair driving the following morning|Only until you sleep|Only before breakfast|Only until you shower|Only time removes alcohol. Do not drive if in doubt.
+Why check both ways on a one-way street before emerging?|Cycles may be using a permitted contraflow lane|Cars have to reverse on it|Traffic must turn right|Priority always lies to the left|Look for signs and road users travelling in unexpected directions.`,
+'Vulnerable road users':`
+You turn into a side street where someone is waiting to cross. What should you do?|Give way to them|Turn before they step out|Sound your horn|Point to the nearest crossing|At junctions give way to people crossing or waiting to cross the road you turn into or out of.
+What clearance should you normally give a cyclist when overtaking at up to 30 mph?|At least 1.5 metres|Half a metre|One tyre width|Exactly one metre|Give more at higher speeds and wait behind if space is limited.
+How should you pass a horse and rider?|At 10 mph or less with at least 2 metres of space|At 20 mph with a metre|With repeated horn warnings|Quickly with high revs|Approach slowly, leave room and be ready to stop if the rider signals.
+A person has a white cane with red bands. What does this indicate?|Both hearing and sight loss|A school crossing patrol|Only a mobility injury|A traffic survey|They may be unable to hear or see you approaching.
+You plan to turn left while a cyclist goes straight ahead alongside. What should you do?|Stay behind and let the cyclist clear the junction|Overtake and turn immediately|Sound your horn and turn|Move into the cycle lane|Do not cut across someone continuing ahead.
+A pedestrian is still crossing as your light turns green. What should you do?|Wait until they are safely clear|Creep towards them|Rev the engine|Drive around them immediately|A green light only permits you to proceed when safe.
+Why might a cyclist keep left while turning right at a roundabout?|They may prefer to travel around the outside|They are always leaving at the first exit|They have to stop at each exit|They are inviting you past|Allow them to cross your intended exit safely.
+Why look twice before pulling out across a motorcycle?|Its speed and distance can be hard to judge|It always has to stop|Its indicator cancels automatically|It must use the pavement|Small profiles are easy to overlook against other vehicles.
+How can opening a car door with your opposite hand help?|It encourages a shoulder check|It locks the rear doors|It opens the window first|It increases door clearance|Turning your body improves your view of passing cyclists.
+An older pedestrian hesitates halfway across. How should you respond?|Wait and allow extra time|Wave impatiently|Drive close behind them|Sound the horn twice|They may need longer or change direction unexpectedly.
+A school crossing patrol raises a stop sign towards you. What must you do?|Stop as directed|Continue if no children are visible|Overtake the queue|Stop only at a red light|The patrol has authority to stop traffic.
+You meet a walker in the road on a narrow lane. How much room should you aim to give at low speed?|At least 2 metres|About 30 cm|One metre at speed|Only a mirror width|Wait if you cannot pass with enough room.`,
+'Other types of vehicle':`
+A long lorry moves right before a left turn. What should you do?|Wait well behind|Pass on the left|Drive onto the pavement|Flash it to stop|Long vehicles need extra room to complete tight turns.
+You cannot see a lorry’s mirrors while following. What should you do?|Drop back until you can see them|Move closer to its bumper|Drive across the centre line|Rely on its reversing alarm|You could be hidden from its driver.
+Why leave extra room when overtaking a high-sided van in strong wind?|It may be blown sideways|It will brake automatically|It always has a trailer|It will turn towards the wind|Exposed gaps and bridges can produce sudden gusts.
+A tram is approaching a parked obstruction. Why give it priority where possible?|It cannot steer around obstacles|It has no brakes|It can leave the rails|It travels only one way|Keep rails clear and follow tramway signals applicable to you.
+What is a likely danger as you pass a stationary bus?|Passengers crossing in front|Its headlights switching off|The road becoming wider|The kerb suddenly ending|The bus conceals people crossing nearby.
+What does a flashing amber beacon on a maintenance truck suggest?|A slow or potentially obstructing vehicle|A command to speed up|An unrestricted passing lane|A compulsory stop in all directions|Look for work crews and be prepared to slow.
+Why give a motorcyclist extra room in wet conditions?|Metal covers and markings can be slippery|Their lights stop working|They have priority at every junction|Their brakes cannot operate|They may need to alter their line to find grip.
+What might a green flashing beacon on a car indicate?|A doctor attending an emergency|A bus on a diversion|A learner under instruction|A road survey team|Make room safely while obeying the rules of the road.
+A tractor ahead has a large implement behind it. What should you expect on a turn?|The implement may swing out|It will stay inside the wheel tracks|The tractor cannot turn left|The tractor always stops first|Stay well back from the swept path of attachments.
+Why take care crossing tram tracks on a bicycle or near a cyclist?|Wheels can be caught in the grooves|Trams always stop for bikes|The tracks are rubber|Cyclists must dismount at every rail|A rider may change position to cross at a safer angle.`,
+'Road conditions and handling':`
+When must headlights be used in daytime fog?|When visibility is seriously reduced, generally below 100 metres|Only below 10 metres|Only on motorways|Only when parked|Dipped headlights help others see you without the glare of full beam.
+When should rear fog lights be switched off?|As soon as visibility improves|Only at the end of the journey|At the next fuel stop|Only when parked|They can dazzle following drivers and mask brake lights.
+What helps maintain control on snow?|Gentle inputs and a high suitable gear|Sharp steering inputs|Maximum acceleration|Heavy braking on bends|Reduce torque at the wheels and avoid sudden changes.
+Where are crosswinds especially likely to affect you?|On an exposed bridge|Inside a closed car park|Between tall tunnel walls|Under a low roof|Be ready for gusts when leaving shelter.
+What should you do if floodwater depth is uncertain?|Turn back and use another route|Follow a large lorry closely|Drive through quickly|Test the depth with the front wheels|Water can conceal damage and moving water can sweep cars away.
+What should you do before driving after snowfall?|Clear snow that could fall into other road users’ paths|Leave a thick layer on the roof|Clear only the number plate|Use hot water on frozen glass|Snow can slide onto your windscreen or fly into traffic.
+Why use a lower gear on a long steep descent?|To help hold speed without overheating the brakes|To coast faster|To improve radio reception|To stop the engine turning|Engine braking reduces reliance on the footbrake.
+When should you dip full beam on an unlit road?|Before it dazzles other road users|Only on a bend|Only in a 20 mph zone|Only for lorries|Dip for oncoming traffic and when following closely enough to cause glare.
+How should you approach loose gravel on a bend?|Slow before reaching it and steer smoothly|Accelerate hard across it|Apply the handbrake|Brake abruptly mid-turn|Loose material reduces grip and increases stopping distance.
+Why is a bridge sometimes icy when the approaches are clear?|Cold air can cool the deck from below too|Tyres warm up suddenly|Bridges absorb all rain|Ice only forms at high altitude|Reduce speed before crossing where frost is possible.`,
+'Motorway rules':`
+Which lane should you normally use on a clear three-lane motorway?|The left lane|The middle lane|The right lane|The hard shoulder|Keep left unless overtaking or directed otherwise.
+What does a red X above your lane mean?|The lane is closed to traffic|Overtake only|Proceed at 30 mph|Use it only for the next exit|Move out safely before the closure and never drive under a red X in that lane.
+You have missed a motorway exit. What should you do?|Continue to the next exit|Reverse along the hard shoulder|Turn across the reservation|Stop in lane one|Never reverse or turn around on a motorway.
+Who has priority when you join via a slip road?|Traffic already on the motorway|All vehicles joining|Only joining lorries|The fastest vehicle|Use the slip road to match speed and look for a safe gap.
+When may a learner car driver use a motorway in Great Britain?|With an approved driving instructor in a dual-control car|With any experienced parent|Only after midnight|With a trainee instructor in any car|Motorway lessons require a fully qualified approved instructor and dual controls.
+When may you drive along a hard shoulder as a running lane?|When signs explicitly open it to traffic|Whenever traffic stops|To avoid missing an exit|To pass a slow vehicle|A blank sign or red X does not open a hard shoulder.
+What is the national motorway limit for a car towing a trailer?|60 mph|50 mph|70 mph|80 mph|Lower signed limits still apply.
+On a motorway with three open lanes each way, which lane must a car towing a caravan normally avoid?|The right-hand lane|The left lane|The middle lane|All marked lanes|Towing vehicles are restricted from the outside lane in normal conditions.
+What do blue reflective studs mark on a motorway in the usual Highway Code colour scheme?|Blue is not a standard lane boundary stud colour|The left edge|The central reservation|Slip roads|The standard colours are red, amber, white, green and temporary fluorescent green or yellow.
+Which studs mark the edge by the central reservation?|Amber|Red|Green|White|Red marks the left edge and amber the central reservation.
+Which studs mark a slip road boundary?|Green|Red|Amber|Purple|Green studs also mark the edge at lay-bys.
+When can hazard lights briefly warn following traffic while moving on a motorway?|When warning of an obstruction ahead|Whenever overtaking|During normal lane changes|When asking someone to move left|Use them only long enough for your warning to be seen.
+Before leaving a motorway emergency area what must you do?|Contact the operator using the emergency telephone|Reverse onto the hard shoulder|Wait exactly two minutes|Join immediately without signalling|The operator can arrange a lane closure to help you rejoin safely.
+What do white studs normally separate?|Traffic lanes|The left verge|The central reservation|The entrance to services only|Stud colours help you interpret lane boundaries at night.`
+}
