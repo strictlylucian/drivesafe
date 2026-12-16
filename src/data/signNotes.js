@@ -1,0 +1,83 @@
+export const groups=[
+  {key:'orders',name:'Signs giving orders',end:48,anchor:'signsgivingorders'},
+  {key:'warnings',name:'Warning signs',end:102,anchor:'warningsigns'},
+  {key:'direction',name:'Direction signs',end:131,anchor:'directionsigns'},
+  {key:'info',name:'Information signs',end:156,anchor:'infosigns'},
+  {key:'works',name:'Road work signs',end:168,anchor:'roadworksigns'}
+]
+
+export function signGroup(id){return groups.find(g=>id<=g.end)}
+
+// The rule gives context. The linked illustrated section identifies the sign.
+const clues=[
+  [[1,2],124,'Does the panel introduce a restriction or cancel one? Look for diagonal bars.'],
+  [[3],124,'Compare the background colour and border with other speed signs.'],
+  [[40,41],109,'Check the colour of the disc and whether a diagonal stripe cancels the instruction.'],
+  [[4],124,'The limit depends on the road and the vehicle you are driving.'],
+  [[5],210,'Look for the person authorised to hold this sign.'],
+  [[6,49],171,'Distinguish the octagonal instruction from a warning about its distance ahead.'],
+  [[7,53],172,'Look at which way the triangle points and whether there is a distance panel.'],
+  [[8,9],109,'Imagine traffic being let through a narrow section in alternating directions.'],
+  [[10,11,12,13],109,'Look at which types of road user are pictured inside the ring.'],
+  [[14,16,17],109,'Identify the vehicle or load that is singled out by the red border.'],
+  [[15],165,'Think about what two cars side by side represent on a single carriageway.'],
+  [[18,19,20],109,'Notice the orientation of the arrows and the dimension they measure.'],
+  [[21,149],109,'Which arrow represents you? Check the colour and size of the opposing arrows.'],
+  [[22,23,24],109,'Trace the curved arrow before considering what the diagonal bar does.'],
+  [[25,26],109,'Check the unit inside the circle and look for an exception plate.'],
+  [[27],241,'Look for who is entitled to leave a car here.'],
+  [[28,29,30,31],238,'Count the diagonal strokes and read any times and exemptions.'],
+  [[32,33,34,35,36],109,'Compare the angle of the arrow with the direction you are travelling.'],
+  [[37],188,'Think about which direction traffic circulates around a painted island.'],
+  [[38,39],61,'Look at who is pictured and whether the space is divided.'],
+  [[42,43,44],109,'Identify the road users or rails and check whether the sign is circular.'],
+  [[45],143,'Compare the rectangular background with a circular blue arrow sign.'],
+  [[46,47,137,156],141,'Look at the vehicle symbols and the direction of the arrows relative to traffic.'],
+  [[48],140,'What type of vehicle is shown next to the lane divider?'],
+  [[50,51,52],146,'Trace the road edges. Does a central divider disappear or does an edge move in?'],
+  [[54,55,56,57,58],170,'Follow the thicker line and count where side roads meet it.'],
+  [[59,60,85],154,'Trace the shape from the bottom or follow the chevrons. Which way first?'],
+  [[61],184,'Look at how the arrows relate to each other inside the triangle.'],
+  [[62,99,102],125,'Follow the road profile and look for any vehicle clearance problem.'],
+  [[64,65],143,'Do the opposing arrows run across your route or along it?'],
+  [[66,74,101],146,'Study the outline of the structure and the space beyond the road.'],
+  [[67,68,86,96],146,'Consider a hazard outside the traffic itself. Read any supplementary plate.'],
+  [[69,70],176,'Look for a line crossing out a familiar set of lights.'],
+  [[71,93],119,'Think about what could reduce tyre grip and how the symbol represents it.'],
+  [[72,73],122,'Read the slope from left to right and check whether the height increases.'],
+  [[75],301,'Look for the vehicle’s overhead power connection.'],
+  [[76,77,78,87],291,'Look for a gate, a train or a marker at the tracks themselves.'],
+  [[79],208,'Which age group is shown and where might they be going?'],
+  [[80,81,82],207,'Look at the people, the surface underfoot and any walking aid.'],
+  [[83,84],109,'Look for restrictions on the space above or alongside your vehicle.'],
+  [[88,89,90,91],214,'Study the animal’s outline and check whether anyone is riding it.'],
+  [[92],211,'Look for a two-wheeled road user who might cross your path.'],
+  [[94],126,'Consider how much space there is between the vehicles shown.'],
+  [[95],153,'The plate indicates how far the feature continues along the road.'],
+  [[97],146,'Notice which wheels are lower and where they are relative to the road edge.'],
+  [[98],232,'Think about the conditions that make the fabric stretch sideways.'],
+  [[100],121,'Consider why you might check your brakes after this feature.'],
+  [[117,118,119,120,121,122],109,'Read the pictogram first. Is the destination a facility, place to stay or attraction?'],
+  [[123,124,125,126,153],109,'Look for the type of road user and whether a route number is given.'],
+  [[127,128,129,130,131],109,'These markers help you follow a route when the normal road is unavailable.'],
+  [[132,134],245,'Look for a diagonal cancellation mark across the parking area panel.'],
+  [[133,135],109,'Read the advance information before you reach the restricted area.'],
+  [[136],241,'Which vehicle is eligible to park in this space?'],
+  [[138,139],142,'Look at how many people must be travelling together in a vehicle.'],
+  [[140,141],253,'Is the motorway symbol crossed out or intact?'],
+  [[142],266,'Trace the destination arrows back to their lanes.'],
+  [[143,144,145],259,'Follow the lines showing where traffic joins and who needs to give way.'],
+  [[146],261,'Look for the link between a changing limit and how it is enforced.'],
+  [[147],273,'The number of diagonal bars changes as the exit approaches.'],
+  [[148,150,151,152],109,'Look at the shape or letter on the blue panel. Does it describe a service or the road layout?'],
+  [[154],218,'Think of an area where residents may share the space with traffic.'],
+  [[155],124,'Think about what this equipment records as traffic passes.'],
+  [[157,158,159],288,'Look at the activity or material shown in the road surface area.'],
+  [[160,161,165,166,167,168],290,'Trace each lane from the bottom, looking for a blocked path or a change of side.'],
+  [[162,163,164],288,'Check whether the sign gives advance notice, introduces a limit or ends a restriction.']
+]
+const entries=new Map(clues.flatMap(([ids,rule,hint])=>ids.map(id=>[id,{rule,hint}])))
+export function signSupport(id){
+  const {rule,hint}=entries.get(id)
+  return {referenceCodes:[String(rule),signGroup(id).key],hint}
+}

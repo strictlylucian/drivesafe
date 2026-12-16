@@ -6,6 +6,7 @@ import Video from './road/Video'
 import {Row,Page,External,shuffle} from './common'
 import {useExamGuard} from './timing'
 import {passesHazards} from './assessment'
+import {Terms} from './Glossary'
 
 function Review({scores,theory,full}){
   const [selected,select]=useState(0)
@@ -15,6 +16,7 @@ function Review({scores,theory,full}){
   return <Page title={full?pass?'Practice pass':'Below pass mark':'Clip complete'} back="hazard" label="Hazard perception">
     <h2>{theory!==undefined&&'Multiple choice '+theory+'/50 · '}Hazards {total}/{full?75:clip.events.length*5}</h2>
     {full&&<p>Hazard pass mark 44/75{theory!==undefined?' · Multiple choice pass mark 43/50':''}</p>}
+    {theory!==undefined&&theory<50&&<a href="#mistakes" className="btn alt">Review my mistakes</a>}
     <h2 className="section">Review your timing</h2>
     {full&&<div className="tabs">{scores.map((s,i)=><button className={'btn '+(selected===i?'':'alt')} key={i} onClick={()=>select(i)}>{i+1}</button>)}</div>}
     <h3>{clip.name}</h3>
@@ -68,7 +70,7 @@ function Attempt({mode,record,data}){
 export default function Hazard({mode,...props}){
   if(mode)return <Attempt mode={mode} {...props}/>
   return <Page title="Hazard perception" intro="Practise spotting the moment a situation demands a change in speed or direction." art={1}>
-    <div className="official"><h3>Official DVSA practice</h3><p>Try three free scored clips on Safe Driving for Life. Results stay on their site.</p>
+    <div className="official"><h3><Terms>Official DVSA practice</Terms></h3><p>Try three free scored clips on Safe Driving for Life. Results stay on their site.</p>
     <div className="actions"><External path="https://www.safedrivingforlife.info/free-practice-tests/hazard-perception-test/">Start official practice</External>
     <External path="https://www.youtube.com/watch?v=SdQRkmdhwJs">Watch the DVSA guide</External></div></div>
     <div className="panel"><h2>DriveSafe mock · 14 clips, 15 hazards</h2>

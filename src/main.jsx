@@ -6,7 +6,11 @@ import "./style.css"
 import "./study.css"
 import {useProgress} from "./progress"
 import {External} from "./common"
-import {Home,History,Signs,Saved} from "./Overview"
+import {Home,History,Saved} from "./Overview"
+import Signs from "./Signs"
+import Mistakes from "./Mistakes"
+import {Glossary,Terms} from "./Glossary"
+import "./learning.css"
 import {Theory,Quiz} from "./Theory"
 import {Practical} from "./Practical"
 import Library from "./Library"
@@ -26,10 +30,10 @@ function App(){
     return ()=>{window.removeEventListener('hashchange',change);window.removeEventListener('click',close);window.removeEventListener('keydown',close)}
   },[])
   const [page,mode]=route.split('/')
-  const Page=({library:Library,theory:Theory,quiz:Quiz,hazard:Hazard,practical:Practical,progress:History,saved:Saved,signs:Signs})[page]||Home
-  const active=['quiz','signs','saved','library'].includes(page)?'theory':page
+  const Page=({mistakes:Mistakes,library:Library,theory:Theory,quiz:Quiz,hazard:Hazard,practical:Practical,progress:History,saved:Saved,signs:Signs})[page]||Home
+  const active=['quiz','signs','saved','library','mistakes'].includes(page)?'theory':page
   const session=page==='quiz'||page==='hazard'&&mode
-  return <>
+  return <Glossary key={route}>
     <header><div className="wrap top">
       <a href="#" className="brand"><img width="38" src="./road.svg" alt=""/>DriveSafe</a>
       <nav className={menu?"open":""}>{Object.entries(pages).map(([key,label])=>
@@ -42,7 +46,7 @@ function App(){
       <button className="mobile" aria-label="Toggle menu" aria-expanded={menu} onClick={()=>{open(!menu);show(false)}}>{menu?<X/>:<Menu/>}</button>
     </div></header>
     <main className="wrap"><Suspense fallback={<p>Loading road scenes…</p>}><Page key={route} mode={mode} {...progress}/></Suspense></main>
-    {!session&&<footer className="wrap">Independent GB car practice. DriveSafe is unaffiliated with DVSA and DVLA. Original questions and simulations. Traffic signs © Crown copyright. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Guidance checked 16 December 2026.</footer>}
-  </>
+    {!session&&<footer className="wrap"><Terms>Independent GB car practice. DriveSafe is unaffiliated with DVSA and DVLA.</Terms> Original questions and simulations. Traffic signs © Crown copyright. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Guidance checked 16 December 2026.</footer>}
+  </Glossary>
 }
 createRoot(document.getElementById("root")).render(<App/>)

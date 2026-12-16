@@ -1,4 +1,5 @@
 import React from "react"
+import {Terms} from "./Glossary"
 import {ArrowLeft, ArrowUpRight, ChevronRight} from "lucide-react"
 
 export const gov = "https://www.gov.uk/"
@@ -8,7 +9,7 @@ export function External({path,children}) {
 export function Page({title, intro, children, back="", label="Overview", art}) {
   return <div className="page">
     <a className="back" href={"#"+back}><ArrowLeft size={16}/>{label}</a>
-    <div className="headline"><div><h1>{title}</h1>{intro && <p>{intro}</p>}</div>
+    <div className="headline"><div><h1>{title}</h1>{intro && <p><Terms>{intro}</Terms></p>}</div>
     {art!==undefined && <Art id={art}/>}</div>
     {children}
   </div>

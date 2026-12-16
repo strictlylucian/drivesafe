@@ -12,6 +12,14 @@ Use Node 22.17 or newer with npm. Run `npm ci`, then `npm run dev`. Follow the l
 
 Answers, saved questions, checklist items and results are stored in local storage under `drivesafe-v1`. Changing browser, origin or device creates a separate history. Active attempts are held in memory.
 
+## Revision tools
+
+Select a dotted abbreviation for its meaning. Search the question bank by subject or by a reference such as **Rule H2** or **Annex 7**. References identify the relevant Highway Code context. Specialist guidance is linked separately where the Code does not give the full answer. The road sign guide follows the five official sections and supports quizzes by category.
+
+Practice saves an answer immediately. Mocks save answers only on submission or expiry and hide hints and rule links during the test. **My mistakes** keeps the latest wrong choice for each question until a correct retry. Older progress only recorded a correctness flag, so earlier mistakes have no stored choice.
+
+When adding questions, keep the IDs and ordering stable. Add a matching reference and hint row in `driverNotes.js` or `roadNotes.js` at the same topic index. Picture and distance questions use `signNotes.js` and `references.js`.
+
 ## Practice model
 
 The 400 original exercises include image questions using Department for Transport sign images and three questions tied to a short rendered sequence. The bank is finite. It has no connection to the live question database. Each mock draws from all 14 topics, includes five picture questions and ends with the same three-question video case. DVSA does not publish the exact distribution used here.

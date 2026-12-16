@@ -1,9 +1,10 @@
 import {useState} from 'react'
+import {loadProgress,markAnswers} from './attempt'
 const storageKey='drivesafe-v1'
 export function useProgress(){
   const [data,set]=useState(()=>{
     const json=localStorage.getItem(storageKey)
-    return json===null ? {answers:{},clips:{},checks:[],saved:[],runs:[]} : JSON.parse(json)
+    return loadProgress(json)
   })
   function update(changes){
     const next={...data,...changes}
@@ -18,5 +19,6 @@ export function useProgress(){
     const run={title,score,max,date:Date.now(),pass}
     update({...changes,runs:[run,...data.runs]})
   }
-  return {data,toggle,record}
+  function practise(q,option){update(markAnswers(data,[q],{[q.id]:option}))}
+  return {data,toggle,record,practise}
 }
