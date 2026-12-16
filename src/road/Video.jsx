@@ -2,6 +2,7 @@ import React,{useEffect,useRef,useState} from 'react'
 import {Flag,Play} from 'lucide-react'
 import {video,pointsAt} from './scenarios'
 import {routeFor} from './routes'
+import media from './clips.json'
 import './video.css'
 
 export default function Video({clip=video,finish,review,demo=false}){
@@ -32,7 +33,7 @@ export default function Video({clip=video,finish,review,demo=false}){
 
   useEffect(()=>{
     const el=player.current
-    el.src='clips/'+source+'.mp4'
+    el.src='clips/'+source+'.mp4?v='+media[source].hash
     if(timed||demo)start()
     return ()=>{
       el.pause()

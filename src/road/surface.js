@@ -42,7 +42,7 @@ function asphalt(road,map){
   return material
 }
 
-function ribbon(scene,road,left,right,height,material,terrain=false){
+function ribbon(scene,road,left,right,height,material,name,terrain=false){
   const vertices=[],uv=[],faces=[]
   const offsets=terrain?[-185,-124,-94,-80,-68,-59,-49,-41,-34,-30,0,30,34,41,49,59,68,80,94,124,185]:[left,right]
   const count=offsets.length
@@ -63,6 +63,7 @@ function ribbon(scene,road,left,right,height,material,terrain=false){
   g.setIndex(faces)
   g.computeVertexNormals()
   const strip=new T.Mesh(g,material)
+  strip.name=name
   strip.receiveShadow=true
   scene.add(strip)
 }
@@ -73,9 +74,9 @@ export function roadSurface(scene,road,{block,paving},assets){
   const ground=snow?new T.MeshLambertMaterial({color:0xe8eef6}):
     new T.MeshLambertMaterial({map:assets['fairway-grass'],color:grass})
   if(!snow)ground.map.repeat.set(.25,.25)
-  ribbon(scene,road,-190,layout==='quay'?7:190,-.055,ground,country)
-  if(layout==='quay')ribbon(scene,road,6,150,-1.25,new T.MeshLambertMaterial({color:0x598ca3}))
-  ribbon(scene,road,-w,w,0,asphalt(road,assets.asphalt))
+  ribbon(scene,road,-190,layout==='quay'?7:190,-.055,ground,snow?'Landscape':'Grass',country)
+  if(layout==='quay')ribbon(scene,road,6,150,-1.25,new T.MeshLambertMaterial({color:0x598ca3}),'Landscape')
+  ribbon(scene,road,-w,w,0,asphalt(road,assets.asphalt),'Road')
   const white=snow?0xa4acb4:0xf5f0de
   for(let d=-15;d<road.max;d+=1){
     const junction=road.openings.some(o=>o.type==='junction'&&Math.abs(d-o.d)<24)

@@ -44,6 +44,8 @@ function hazard(clip,[at,kind],scene,road,index){
     scene.add(barrier)
   }
   scene.add(actor)
+  actor.name='Hazard '+(index+1)+' '+kind
+  actor.userData.trigger=at
   return time=>{
     const t=time-at
     const {offset,angle,travel,metres}=pose(kind,t,clip.speed)
@@ -121,13 +123,18 @@ async function buildScene(clip,renderer,road,assets){
     }
   })
   const light=lightStreet(scene,road,renderer)
+  function sample(t){
+    const d=distance(clip,t),lead=d+16
+    camera.position.set(road.x(d)-1.27,road.y(d)+1.28,-d)
+    camera.lookAt(road.x(lead)-1.34,road.y(lead)+.61,-lead)
+    light.move(t,camera)
+    actors.forEach(fn=>fn(t,d))
+    camera.updateMatrixWorld()
+  }
   return {
+    scene,camera,road,sample,
     draw(t){
-      const d=distance(clip,t),lead=d+16
-      camera.position.set(road.x(d)-1.27,road.y(d)+1.28,-d)
-      camera.lookAt(road.x(lead)-1.34,road.y(lead)+.61,-lead)
-      light.move(t,camera)
-      actors.forEach(fn=>fn(t,d))
+      sample(t)
       renderer.render(scene,camera)
       return renderer.info
     },

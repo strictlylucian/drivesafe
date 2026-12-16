@@ -4,6 +4,7 @@ output/
 .playwright-cli/
 *.log
 *.h264
+__pycache__/
 CONTINUITY.md
 .env
 .env.*

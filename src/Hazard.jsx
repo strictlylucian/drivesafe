@@ -8,6 +8,11 @@ import {Row,Page,External,shuffle} from './common'
 import {useExamGuard} from './timing'
 import {passesHazards} from './assessment'
 import {Terms} from './Glossary'
+import media from './road/clips.json'
+
+const sizes=clips.map(clip=>media['drive-'+clip.id].bytes)
+const megabytes=bytes=>Math.ceil(bytes/1e6)
+const fullSize=megabytes(sizes.reduce((total,n)=>total+n,media.tutorial.bytes))
 
 function Review({scores,theory,full}){
   const [selected,select]=useState(0)
@@ -78,7 +83,7 @@ export default function Hazard({mode,...props}){
     <p>Click or tap anywhere in the scene as a hazard develops. A parked car is a possibility. When it signals and starts to pull out, it’s time to click.</p>
     <p>Each hazard earns up to 5 points. One clip contains two hazards. You need 44 out of 75. Each clip plays once. Wrong clicks don’t cost points, but continuous or patterned clicking can score zero for the clip.</p>
     <p>These pre-rendered simulations follow the <External path="theory-test/hazard-perception-test">published test format</External>. The scoring windows and repeated-click checks are estimates.</p>
-    <p>Videos load one at a time. Allow about 16–19 MB for a single clip or 243 MB for the full mock including the tutorial.</p>
+    <p>Videos load one at a time. Allow about {megabytes(Math.min(...sizes))}–{megabytes(Math.max(...sizes))} MB for a single clip or {fullSize} MB for the full mock including the tutorial.</p>
     <a className="btn" href="#hazard/full">Start hazard test <ArrowRight size={19}/></a></div>
     <h2>Practise a single clip</h2>
     <div className="clipGrid">{clips.map(c=><Row key={c.id} icon={Play} title={c.name} href={'#hazard/'+c.id}

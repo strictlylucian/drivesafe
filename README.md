@@ -32,17 +32,23 @@ Road positions are in metres and speeds are in metres per second. The camera tra
 
 Each clip has a route in `src/road/routes.js`. Keep its index aligned with `scenarios.js`. Road width, horizontal and vertical curves, junctions, weather and lighting vary by route. The camera uses a 16:9 frame, a 40° vertical field of view and a 1.28 m eye height. Those values are design choices. [DVSA’s published examples](https://www.gov.uk/government/news/hazard-perception-test-now-features-more-weather-conditions) informed the selection of conditions. The simulations illustrate visibility and driver response. They do not model tyre grip or calculate safe stopping distances.
 
-The player loads one 720p video at a time from `public/clips/`. A practice clip takes about 16–19 MB. The complete set including the 16-second tutorial takes about 243 MB. The videos contain the animated road, weather, lights and actors. Windscreen wipers, flags, scoring and review controls follow the media clock. Model files are used during rendering only.
+The player loads one 720p video at a time from `public/clips/`. The hazard page displays the sizes of the current release, including the 16-second tutorial. Each video URL includes a hash so updated clips have a new cache key. The videos contain the animated road, weather, lights and actors. Windscreen wipers, flags, scoring and review controls follow the media clock. Model files are used during rendering only.
 
 - [Casual Walker v1 by tevy](https://tevy.dev/models/casual-walker) supplies the [LOD1 rig](https://tevy.dev/models/casual-walker/v1/lod1.glb) in `walker.glb`. The scene uses idle and walk clips, changes clothing colours and adapts the gait for running. The crossing pedestrian is approximately 1.76 m tall.
-- [Kenney Car Kit 3.1](https://kenney.nl/assets/car-kit) supplies the hatchback, saloon, SUV, van and colour map. `src/road/cast.js` sizes each vehicle to a representative envelope, keeps the tyres round, changes materials and adds wheel motion, steering and lights. These stylised vehicles approximate their classes.
-- [tevy](https://tevy.dev/) supplies the environmental models and tiled materials. See [scenery credits](SCENERY.md) for source versions and licences. All third-party models and scenery textures used here are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). DriveSafe builds the animated cyclist and animals procedurally. Three.js supplies the local geometry and texture decoders.
+- [Kenney Car Kit 3.1](https://kenney.nl/assets/car-kit) supplies the vehicle proxies for the motion export. The final Eevee renders use detailed tevy models. `src/road/cast.js` sizes each vehicle to a representative envelope, keeps the tyres round, changes materials and adds wheel motion, steering and lights. These stylised vehicles approximate their classes.
+- [tevy](https://tevy.dev/) supplies the environmental models and tiled materials. See [scenery credits](SCENERY.md) for source versions and licences. All third-party models and scenery textures used here are [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). DriveSafe builds the animated cyclist procedurally and adds stride poses to the Mint deer and sheep meshes in Blender. Three.js supplies the local geometry and texture decoders.
 
-### Regenerate a clip
+### Regenerate a production clip
+
+Use the [Blender production instructions](tools/blender/README.md) to export the motion, build the editable projects and render the videos. Set the FFMPEG environment variable to the full executable path. After reviewing the web encodes, copy the approved files from `output/production/web/` to `public/clips/`. Run `node tools/clip-index.mjs`, `npm test` and `npm run build`. Commit the videos, index and source together for the Pages deployment.
+
+### Three.js motion preview
+
+The prototype renderer uses simpler proxy geometry. Keep its outputs separate from the released Eevee videos.
 
 1. Run `npm run dev` and open `/tools/render.html` on the local Vite server in a Chromium browser with WebGL 2, WebCodecs and H.264 encoding. Select the scene and click **Render and download**. The renderer samples 25 frames per simulated second. Keep the downloaded name.
-2. Run `node tools/package-clip.mjs path/to/drive-0.h264` with FFmpeg on the path or set the `FFMPEG` environment variable to its executable. This replaces the matching MP4 without re-encoding. Multiple inputs are supported. The tutorial uses `tutorial.h264`.
-3. Repeat for each affected scene, including the tutorial if the first route changed. Run `npm test` and `npm run build`. Commit regenerated videos with source changes. The Pages workflow serves the committed videos.
+2. Run `node tools/package-clip.mjs path/to/drive-0.h264` with FFmpeg on the path or set the `FFMPEG` environment variable to its executable. This command replaces the matching public MP4 without re-encoding, so run it in a scratch checkout for preview work. Multiple inputs are supported. The tutorial uses `tutorial.h264`.
+3. Repeat for each affected scene, including the tutorial if the first route changed.
 
 To check a changed scene, inspect the approach, first movement and end of the scoring window, then scrub backwards to confirm the same pose. Check a narrow landscape viewport and a desktop viewport. The test suite also checks sight angles, side road placement, animation data and wheel travel.
 

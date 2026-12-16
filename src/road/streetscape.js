@@ -79,6 +79,7 @@ export function kit(scene,road,id,assets){
     for(const [name,{geometry,material,bins}] of layers){
       for(const items of bins.values()){
         const mesh=new T.InstancedMesh(geometry,material,items.length)
+        mesh.name=name
         items.forEach(([matrix,c],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,c)})
         mesh.castShadow=!['light','paving'].includes(name)
         mesh.receiveShadow=true

@@ -108,6 +108,7 @@ export function street(scene,clip,road,assets){
     for(const {d,type,side} of road.openings){
       if(type!=='parking'||side!==s)continue
       const car=vehicle(random()>.5?'sedan':'hatchback-sports',paint[Math.floor(random()*paint.length)])
+      car.name='Parked car'
       car.position.set(road.x(d)+s*(road.width+.92),road.y(d),-d)
       car.rotation.y=(s===1?Math.PI:0)+road.yaw(d)
       car.rotation.x=road.pitch(d)*-s

@@ -93,6 +93,7 @@ export function landscape(scene,road,assets,random){
         }
         for(const [key,instances] of groups){
           const batch=new T.InstancedMesh(mesh.geometry,mat,instances.length)
+          batch.name=name
           for(const [i,[matrix,tint]] of instances.entries()){
             batch.setMatrixAt(i,new T.Matrix4().multiplyMatrices(matrix,mesh.matrixWorld))
             batch.setColorAt(i,tint)

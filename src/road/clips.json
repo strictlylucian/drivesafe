@@ -1,0 +1,62 @@
+{
+  "tutorial": {
+    "bytes": 5361834,
+    "hash": "a5fdb24d16565fd4"
+  },
+  "drive-0": {
+    "bytes": 15525774,
+    "hash": "dcdbdcf06134c02a"
+  },
+  "drive-1": {
+    "bytes": 16520157,
+    "hash": "eb824ae663ef9c22"
+  },
+  "drive-2": {
+    "bytes": 17478726,
+    "hash": "5a2ee09de944b9b4"
+  },
+  "drive-3": {
+    "bytes": 18413790,
+    "hash": "8ae7857f319036ba"
+  },
+  "drive-4": {
+    "bytes": 15565784,
+    "hash": "b612883c6d936701"
+  },
+  "drive-5": {
+    "bytes": 16509739,
+    "hash": "14d9232fb128540d"
+  },
+  "drive-6": {
+    "bytes": 17481706,
+    "hash": "0b3faf548ad1e0e7"
+  },
+  "drive-7": {
+    "bytes": 18442899,
+    "hash": "d106facf9925dca4"
+  },
+  "drive-8": {
+    "bytes": 15579396,
+    "hash": "0e7899454c829000"
+  },
+  "drive-9": {
+    "bytes": 16521543,
+    "hash": "8a687c1a9d386571"
+  },
+  "drive-10": {
+    "bytes": 17473509,
+    "hash": "acaae0fa6be1453a"
+  },
+  "drive-11": {
+    "bytes": 18428375,
+    "hash": "a12a7e062c929789"
+  },
+  "drive-12": {
+    "bytes": 15547638,
+    "hash": "f266e9d83a652f76"
+  },
+  "drive-13": {
+    "bytes": 16529775,
+    "hash": "00ecbbb7145271f8"
+  }
+}

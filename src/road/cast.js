@@ -25,6 +25,8 @@ async function loadModels(loader){
 export function pedestrian(running=false,height=1.76,colour){
   const {scene,animations}=library.get('walker')
   const person=clone(scene),root=new T.Group()
+  root.userData.gait=running?'run':'walk'
+  root.userData.jacket=colour
   root.add(person)
   person.scale.setScalar(height/1.788)
   person.rotation.y=Math.PI
