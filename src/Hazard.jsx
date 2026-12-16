@@ -1,5 +1,5 @@
-import React,{useState,useEffect} from 'react'
-import {Play,Flag,ArrowRight} from 'lucide-react'
+import React,{useState,useEffect,useRef} from 'react'
+import {Play,Flag,ArrowRight,X} from 'lucide-react'
 import {clips,scoreClip} from './road/scenarios'
 import {conditions,routeFor} from './road/routes'
 import {windowLength} from './road/motion'
@@ -33,6 +33,23 @@ function Review({scores,theory,full}){
     <a href="#hazard" className="btn">Back to hazard perception</a>
   </Page>
 }
+function ExitPrompt({destination,cancel}){
+  const dialog=useRef(null)
+  useEffect(()=>{
+    const el=dialog.current
+    el.showModal()
+    return ()=>el.close()
+  },[])
+  return <dialog className="exitPrompt" ref={dialog} aria-labelledby="exitTitle" onCancel={cancel}>
+    <h2 id="exitTitle">Leave the hazard test?</h2>
+    <p>The test keeps running. If you leave now, your scores for this hazard test won’t be saved.</p>
+    <div className="actions">
+      <button className="btn" onClick={cancel}>Keep going</button>
+      <a className="btn alt" href={destination}>Leave test</a>
+    </div>
+  </dialog>
+}
+
 function Attempt({mode,record,data}){
   const full=mode==='full'||mode.startsWith('mock-')
   const theory=mode.startsWith('mock-')?+mode.slice(5):undefined
@@ -41,7 +58,8 @@ function Attempt({mode,record,data}){
   const index=scores.length,clip=order[index]
   const [ready,start]=useState(false)
   const [demo,tutorial]=useState(full)
-  useExamGuard(Boolean(clip))
+  const [destination,requestExit]=useState(null)
+  useExamGuard(full&&!demo&&Boolean(clip),requestExit)
   useEffect(()=>{
     window.scrollTo(0,0)
     if(demo||!clip)return
@@ -59,18 +77,20 @@ function Attempt({mode,record,data}){
     start(false);save(results)
   }
   if(!clip)return <Review scores={scores} theory={theory} full={full}/>
-  if(demo)return <div className="page">
-    <div className="between"><h2>How to spot a hazard</h2>
-    <button className="btn" onClick={()=>tutorial(false)}>Begin 14 clips</button></div>
+  if(demo)return <div className="page attempt tutorial">
+    <div className="between clipBar"><h2>How to spot a hazard</h2>
+    <button className="btn" onClick={()=>tutorial(false)}>Begin 14 clips</button>
+    <a className="link exitClip" href="#hazard"><X size={18}/>Exit</a></div>
     <p>Watch when the score appears as the person starts crossing. In the test, click at that moment. Red flags record your clicks and points stay hidden until the end.</p>
     <Video demo/>
     <p>Each hazard is worth up to 5 points. One clip has two hazards. Continuous or patterned clicking may score zero.</p>
   </div>
   return <div className="page attempt">
-    <div className="between"><h2>Clip {index+1} of {order.length}</h2>
-    <button className="link" onClick={()=>{if(confirm('Exit without saving this hazard attempt?'))location.hash='hazard'}}>Exit</button></div>
-    <p>Click the scene when a hazard starts to develop. Each click adds a red flag.</p>
+    <div className="between clipBar"><h2>Clip {index+1} of {order.length}</h2>
+    <button className="link exitClip" onClick={()=>{if(full)requestExit('#hazard');else location.hash='hazard'}}><X size={18}/>Exit</button></div>
+    <p className="instructions">Click the scene when a hazard starts to develop. Each click adds a red flag.</p>
     {ready?<Video key={index} clip={clip} finish={finish}/>:<div className="panel section"><h3>Get ready for clip {index+1}…</h3></div>}
+    {destination&&<ExitPrompt destination={destination} cancel={()=>requestExit(null)}/>}
   </div>
 }
 export default function Hazard({mode,...props}){

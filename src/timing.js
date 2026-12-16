@@ -16,15 +16,20 @@ export function Clock({seconds,onEnd}){
   return React.createElement('b',{role:'timer'},Math.floor(left/60)+':'+String(left%60).padStart(2,'0'))
 }
 
-export function useExamGuard(active){
+export function useExamGuard(active,requestExit){
   useEffect(()=>{
     if(!active)return
     function warn(e){e.preventDefault();e.returnValue=true}
     function navigate(e){
-      if(e.target.closest('header a')&&!confirm('Leave this attempt? Unfinished answers will be lost.'))e.preventDefault()
+      const link=e.target.closest('header a[href^="#"]')
+      if(!link||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return
+      if(requestExit){
+        e.preventDefault()
+        requestExit(link.getAttribute('href'))
+      }else if(!confirm('Leave this attempt? Unfinished answers will be lost.'))e.preventDefault()
     }
     window.addEventListener('beforeunload',warn)
     document.addEventListener('click',navigate)
     return ()=>{window.removeEventListener('beforeunload',warn);document.removeEventListener('click',navigate)}
-  },[active])
+  },[active,requestExit])
 }

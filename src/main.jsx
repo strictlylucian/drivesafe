@@ -23,7 +23,17 @@ function App(){
   const progress=useProgress()
   useEffect(()=>{
     function change(){navigate(location.hash.slice(1));open(false);show(false);window.scrollTo(0,0)}
-    function close(e){if(e.key==='Escape'||(e.type==='click'&&!e.target.closest('.region'))){show(false);if(!e.target.closest('header'))open(false)}}
+    function close(e){
+      if(e.type==='keydown'){
+        if(e.key==='Escape'){show(false);open(false)}
+        return
+      }
+      // React may already have replaced the menu icon by the time the
+      // click reaches window. Use the original path for outside clicks.
+      const path=e.composedPath()
+      if(!path.some(node=>node.matches?.('.region')))show(false)
+      if(!path.some(node=>node.matches?.('header')))open(false)
+    }
     window.addEventListener('hashchange',change)
     window.addEventListener('click',close)
     window.addEventListener('keydown',close)
