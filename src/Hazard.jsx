@@ -77,7 +77,8 @@ export default function Hazard({mode,...props}){
     <div className="panel"><h2>DriveSafe mock · 14 clips, 15 hazards</h2>
     <p>Click or tap anywhere in the scene as a hazard develops. A parked car is a possibility. When it signals and starts to pull out, it’s time to click.</p>
     <p>Each hazard earns up to 5 points. One clip contains two hazards. You need 44 out of 75. Each clip plays once. Wrong clicks don’t cost points, but continuous or patterned clicking can score zero for the clip.</p>
-    <p>These 3D simulations follow the <External path="theory-test/hazard-perception-test">published test format</External>. The scoring windows and repeated-click checks are estimates.</p>
+    <p>These pre-rendered simulations follow the <External path="theory-test/hazard-perception-test">published test format</External>. The scoring windows and repeated-click checks are estimates.</p>
+    <p>Videos load one at a time. Allow about 16–19 MB for a single clip or 243 MB for the full mock including the tutorial.</p>
     <a className="btn" href="#hazard/full">Start hazard test <ArrowRight size={19}/></a></div>
     <h2>Practise a single clip</h2>
     <div className="clipGrid">{clips.map(c=><Row key={c.id} icon={Play} title={c.name} href={'#hazard/'+c.id}

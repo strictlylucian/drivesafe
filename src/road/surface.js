@@ -2,10 +2,10 @@ import * as T from 'three'
 
 // Longitudinal UVs stay fixed in metres as the road bends. The second
 // coordinate runs along the road and the first measures distance from centre.
-function asphalt(road){
-  const material=new T.MeshLambertMaterial({color:road.wet?0x38434c:0x57595b})
+function asphalt(road,map){
+  const material=new T.MeshLambertMaterial({map,color:road.wet?0x96aabc:0xf3f5fa})
   material.onBeforeCompile=shader=>{
-    shader.vertexShader='varying vec2 lane;\n'+shader.vertexShader.replace('#include <uv_vertex>','lane=uv;')
+    shader.vertexShader='varying vec2 lane;\n'+shader.vertexShader.replace('#include <uv_vertex>','lane=uv;vMapUv=lane*.25;')
     shader.fragmentShader=`
       varying vec2 lane;
       float grit(vec2 p){
@@ -42,15 +42,20 @@ function asphalt(road){
   return material
 }
 
-function ribbon(scene,road,left,right,height,material){
+function ribbon(scene,road,left,right,height,material,terrain=false){
   const vertices=[],uv=[],faces=[]
-  for(let d=-30;d<=road.max;d++){
+  const offsets=terrain?[-185,-124,-94,-80,-68,-59,-49,-41,-34,-30,0,30,34,41,49,59,68,80,94,124,185]:[left,right]
+  const count=offsets.length
+  for(let d=-30;d<=road.max;d+=terrain?2:1){
     const i=vertices.length/3
-    for(const offset of [left,right]){
-      vertices.push(road.x(d)+offset,road.y(d)+height,-d)
+    for(const [index,offset] of offsets.entries()){
+      const reach=Math.max(0,Math.abs(offset)-31)
+      const rise=terrain?Math.min(1,reach/36)**1.6*(12+7*Math.sin(d*.035+offset*.05)+5*Math.cos(d*.052-offset*.092)):0
+      vertices.push(road.x(d)+offset,road.y(d)+height+rise,-d)
       uv.push(offset,d)
+      const n=i+index
+      if(i&&index)faces.push(n-count-1,n-count,n-1,n-1,n-count,n)
     }
-    if(i)faces.push(i-2,i-1,i,i,i-1,i+1)
   }
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
@@ -62,12 +67,15 @@ function ribbon(scene,road,left,right,height,material){
   scene.add(strip)
 }
 
-export function roadSurface(scene,road,block){
+export function roadSurface(scene,road,{block,paving},assets){
   const {width:w,snow,layout,country,wet}=road
-  const grass=snow?0xe8eef6:layout==='pasture'?0x9b9b49:wet?0x526342:0x778d4c
-  ribbon(scene,road,-190,layout==='quay'?7:190,-.055,new T.MeshLambertMaterial({color:grass}))
+  const grass=layout==='pasture'?0xffe69a:wet?0xb0b5a8:0xeff0cb
+  const ground=snow?new T.MeshLambertMaterial({color:0xe8eef6}):
+    new T.MeshLambertMaterial({map:assets['fairway-grass'],color:grass})
+  if(!snow)ground.map.repeat.set(.25,.25)
+  ribbon(scene,road,-190,layout==='quay'?7:190,-.055,ground,country)
   if(layout==='quay')ribbon(scene,road,6,150,-1.25,new T.MeshLambertMaterial({color:0x598ca3}))
-  ribbon(scene,road,-w,w,0,asphalt(road))
+  ribbon(scene,road,-w,w,0,asphalt(road,assets.asphalt))
   const white=snow?0xa4acb4:0xf5f0de
   for(let d=-15;d<road.max;d+=1){
     const junction=road.openings.some(o=>o.type==='junction'&&Math.abs(d-o.d)<24)
@@ -82,7 +90,7 @@ export function roadSurface(scene,road,block){
         const drive=opening.type==='drive'
         const depth=bay?2.1:drive?8:28
         block(bay?0x66696b:0x52545a,s*(w+depth/2),-.049,d,depth+.08,.094,1.31)
-        if(bay&&!country)block(0xb2aa9e,s*(w+2.65),.028,d,1.12,.18,1.24)
+        if(bay&&!country)paving(0xe2dfdb,s*(w+2.65),.028,d,1.12,.18,1.24)
         if(!drive&&d%2===0)block(white,s*(w-.09),.009,d,.09,.009,.94)
         continue
       }
@@ -90,7 +98,7 @@ export function roadSurface(scene,road,block){
         block(white,s*(w-.16),.008,d,.095,.009,1.14)
         if(snow)block(0xedf4ff,s*(w+.51),.054,d,1.16,.2,1.15)
       }else{
-        block(wet?0x787d82:0xb6afa3,s*(w+1.44),.027,d,2.9,.18,1.18)
+        paving(wet?0xb4beca:0xf9efe7,s*(w+1.44),.027,d,2.9,.18,1.18)
         block(wet?0xa1a2a0:0xd6d2c5,s*(w+.055),.063,d,.17,.14,1.16)
         if(!crossing&&['shops','centre','station'].includes(layout)){
           for(const gap of [.16,.31])block(0xf2c55a,s*(w-gap),.009,d,.078,.009,1.09)

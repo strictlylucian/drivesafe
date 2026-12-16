@@ -1,10 +1,5 @@
 import * as T from 'three'
-import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
-import {KTX2Loader} from 'three/addons/loaders/KTX2Loader.js'
-import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
-import basis from 'three/addons/libs/basis/basis_transcoder.js?url'
-import binary from 'three/addons/libs/basis/basis_transcoder.wasm?url'
 import {box} from './models.js'
 
 // Target width, height and length (m). Forward in the source assets is +Z.
@@ -16,21 +11,15 @@ export const dimensions={
 }
 let pending
 const library=new Map()
-export function loadCast(renderer){
-  pending??=loadModels(renderer)
+export function loadCast(loader){
+  pending??=loadModels(loader)
   return pending
 }
-async function loadModels(renderer){
-  const paths={'basis_transcoder.js':basis,'basis_transcoder.wasm':binary}
-  const manager=new T.LoadingManager().setURLModifier(path=>paths[path.split('/').pop()])
-  const textures=new KTX2Loader(manager).setTranscoderPath('basis/').detectSupport(renderer)
-  const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(textures)
-  try{
-    await Promise.all(['walker',...Object.keys(dimensions)].map(async name=>{
-      const asset=await loader.loadAsync('models/'+name+'.glb')
-      library.set(name,asset)
-    }))
-  }finally{textures.dispose()}
+async function loadModels(loader){
+  await Promise.all(['walker',...Object.keys(dimensions)].map(async name=>{
+    const asset=await loader.loadAsync('models/'+name+'.glb')
+    library.set(name,asset)
+  }))
 }
 
 export function pedestrian(running=false,height=1.76,colour){

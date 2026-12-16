@@ -5,6 +5,8 @@ import {street} from './street.js'
 import {distance,pose} from './motion.js'
 import {lightStreet} from './environment.js'
 import {warningSign} from './streetDetails.js'
+import {routeFor} from './routes.js'
+import {loadScenery,loaders} from './assets.js'
 
 function groundShadow(actor,w,l){
   const shade=new T.Mesh(new T.PlaneGeometry(w,l),new T.ShaderMaterial({
@@ -91,21 +93,23 @@ function background(scene,clip,road,actors){
   }
 }
 
-export async function createDrive(canvas,clip){
+export async function createDrive(canvas,clip,width=1152){
   const renderer=new T.WebGLRenderer({canvas,antialias:true})
-  renderer.setSize(1152,648,false)
+  const decoder=loaders(renderer)
+  renderer.setSize(width,width*9/16,false)
   try{
-    await loadCast(renderer)
-    return await buildScene(clip,renderer)
+    const road=routeFor(clip)
+    const [assets]=await Promise.all([loadScenery(renderer,road,decoder),loadCast(decoder.loader)])
+    return await buildScene(clip,renderer,road,assets)
   }catch(error){
     renderer.dispose()
     throw error
-  }
+  }finally{decoder.textures.dispose()}
 }
 
-async function buildScene(clip,renderer){
+async function buildScene(clip,renderer,road,assets){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,16/9,.085,218)
-  const road=street(scene,clip)
+  street(scene,clip,road,assets)
   await warningSign(scene,road)
   const actors=clip.events.map((event,i)=>hazard(clip,event,scene,road,i))
   actors.push(...road.animate)
@@ -123,7 +127,7 @@ async function buildScene(clip,renderer){
       camera.position.set(road.x(d)-1.27,road.y(d)+1.28,-d)
       camera.lookAt(road.x(lead)-1.34,road.y(lead)+.61,-lead)
       light.move(t,camera)
-      actors.forEach(fn=>fn(t))
+      actors.forEach(fn=>fn(t,d))
       renderer.render(scene,camera)
       return renderer.info
     },
@@ -131,7 +135,8 @@ async function buildScene(clip,renderer){
       scene.traverse(o=>{
         if(o.isSkinnedMesh){o.skeleton.dispose();o.material.dispose();return}
         o.geometry?.dispose()
-        o.material?.map?.dispose()
+        if(o.material?.map?.isCanvasTexture||o.material?.map?.image instanceof HTMLImageElement)o.material.map.dispose()
+        o.customDepthMaterial?.dispose()
         o.material?.dispose()
         if(o.isInstancedMesh)o.dispose()
       })

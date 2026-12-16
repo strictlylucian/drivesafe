@@ -3,6 +3,7 @@ dist/
 output/
 .playwright-cli/
 *.log
+*.h264
 CONTINUITY.md
 .env
 .env.*
