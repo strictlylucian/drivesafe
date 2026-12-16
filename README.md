@@ -28,6 +28,18 @@ The hazard mock uses 14 original road sequences in random order. One has two eve
 
 Road positions are in metres and speeds are in metres per second. The camera travels on the left. Scripts model an attentive driver reacting, slowing, waiting or following. They are simplified teaching scenes and have not been calibrated against licensed footage. A practice score does not predict a DVSA result.
 
+## Driving scenes
+
+Each clip has a route in `src/road/routes.js`. Keep its index aligned with `scenarios.js`. Road width, horizontal and vertical curves, junctions, weather and lighting vary by route. The camera uses a 16:9 frame, a 40° vertical field of view and a 1.28 m eye height. Those values are design choices. [DVSA’s published examples](https://www.gov.uk/government/news/hazard-perception-test-now-features-more-weather-conditions) informed the selection of conditions. The simulations illustrate visibility and driver response. They do not model tyre grip or calculate safe stopping distances.
+
+All models load from `public/models/` before the clip clock starts. The road, weather, lights, wipers and actors use the same playback time, including during review.
+
+- [Casual Walker v1 by tevy](https://tevy.dev/models/casual-walker) supplies the [LOD1 rig](https://tevy.dev/models/casual-walker/v1/lod1.glb) in `walker.glb`. The scene uses idle and walk clips, changes clothing colours and adapts the gait for running. The crossing pedestrian is approximately 1.76 m tall.
+- [Kenney Car Kit 3.1](https://kenney.nl/assets/car-kit) supplies the hatchback, saloon, SUV, van and colour map. `src/road/cast.js` sizes each vehicle to a representative envelope, keeps the tyres round, changes materials and adds wheel motion, steering and lights. These stylised vehicles approximate their classes.
+- Both sets of GLBs are released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). DriveSafe builds the animated cyclist and animals procedurally. Three.js supplies the local geometry and texture decoders.
+
+To check a changed scene, inspect the approach, first movement and end of the scoring window, then scrub backwards to confirm the same pose. Check a narrow landscape viewport and a desktop viewport. The test suite also checks sight angles, side road placement, animation data and wheel travel.
+
 ## References and maintenance
 
 Guidance checked on 16 December 2026. This is a static content snapshot. Before publishing an update, check the sources below and review the bank, practical copy, assessment rules and on-screen date together. Preserve question IDs when revising content since local progress refers to them.

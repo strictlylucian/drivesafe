@@ -1,6 +1,7 @@
 import React,{useState,useEffect} from 'react'
 import {Play,Flag,ArrowRight} from 'lucide-react'
 import {clips,scoreClip} from './road/scenarios'
+import {conditions,routeFor} from './road/routes'
 import {windowLength} from './road/motion'
 import Video from './road/Video'
 import {Row,Page,External,shuffle} from './common'
@@ -80,6 +81,6 @@ export default function Hazard({mode,...props}){
     <a className="btn" href="#hazard/full">Start hazard test <ArrowRight size={19}/></a></div>
     <h2>Practise a single clip</h2>
     <div className="clipGrid">{clips.map(c=><Row key={c.id} icon={Play} title={c.name} href={'#hazard/'+c.id}
-      sub={c.duration+' seconds'+(c.id in props.data.clips?' · Last score '+props.data.clips[c.id]+'/'+c.events.length*5:'')}/>)}</div>
+      sub={conditions[routeFor(c).weather]+' · '+c.duration+' seconds'+(c.id in props.data.clips?' · Last score '+props.data.clips[c.id]+'/'+c.events.length*5:'')}/>)}</div>
   </Page>
 }

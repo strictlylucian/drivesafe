@@ -53,7 +53,7 @@ function turnFromSide(right,t,speed){
   const angle=sign*(Math.PI/2-theta)
   const offset=path<straight?sign*(entry-path):sign*radius*(1-Math.sin(theta))-1.72
   const travel=radius*(1-Math.cos(theta))+Math.max(0,path-straight-Math.PI/2*radius)
-  return {offset,travel,angle}
+  return {offset,travel,angle,metres:path}
 }
 export function pose(kind,elapsed,speed){
   const t=Math.max(0,elapsed)
@@ -63,12 +63,13 @@ export function pose(kind,elapsed,speed){
     const theta=path/3.55
     return {offset:-5.65+3.55*Math.sin(theta)+.43*smooth((t-5)/2),
       angle:Math.PI/2-theta-.163*smooth((t-5)/2),
+      metres:-path+accelerate(t-5,speed+1),
       travel:3.55*(Math.cos(theta)-1)+accelerate(t-5,speed+1)}
   }
   if(kind==='pull'){
     const travel=accelerate(t,speed+1)
     const fraction=clamp(travel/9)
-    return {offset:-3.86+2.14*smooth(fraction),travel,
+    return {offset:-3.86+2.14*smooth(fraction),travel,metres:travel+.3*fraction,
       angle:-Math.atan(2.14/9*6*fraction*(1-fraction))}
   }
   if(kind==='bike'){
@@ -78,5 +79,12 @@ export function pose(kind,elapsed,speed){
   }
   const side=['cross','run','deer'].includes(kind)?1:-1
   const pace={deer:3.15,sheep:2.5,run:2.67,cross:1.58,walk:1.58}[kind]
+  // Continue along the far pavement instead of disappearing at the kerb.
+  if(['walk','run','cross'].includes(kind)&&t*pace>8.24){
+    const arc=t*pace-8.24
+    const theta=Math.min(Math.PI/2,arc/.76)
+    return {offset:-side*(3.9+.76*Math.sin(theta)),angle:side*(Math.PI/2-theta),
+      travel:.76*(1-Math.cos(theta))+Math.max(0,arc-.76*Math.PI/2)}
+  }
   return {offset:side*(4.34-t*pace),angle:side*Math.PI/2,travel:0}
 }

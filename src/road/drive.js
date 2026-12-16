@@ -1,93 +1,142 @@
 import * as T from 'three'
-import {car,paint,walker,animal,box} from './models'
-import {street} from './street'
-import {position,distance,pose} from './motion'
-import {lightStreet,trafficSigns} from './environment'
+import {paint,cyclist,animal} from './models.js'
+import {loadCast,pedestrian,vehicle} from './cast.js'
+import {street} from './street.js'
+import {distance,pose} from './motion.js'
+import {lightStreet} from './environment.js'
+import {warningSign} from './streetDetails.js'
 
-function hazard(clip,[at,kind],scene,road){
-  const d=position(clip,at)
+function groundShadow(actor,w,l){
+  const shade=new T.Mesh(new T.PlaneGeometry(w,l),new T.ShaderMaterial({
+    transparent:true,depthWrite:false,
+    vertexShader:`varying vec2 p;
+      void main(){p=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`varying vec2 p;
+      void main(){gl_FragColor=vec4(.012,.016,.026,.59*(1.-smoothstep(.35,1.,length(p))));}`
+  }))
+  shade.rotation.x=-Math.PI/2
+  shade.position.y=.028
+  actor.add(shade)
+}
+
+function place(actor,road,d,offset,angle,height=0){
+  actor.position.set(road.x(d)+offset,road.y(d)+height,-d)
+  actor.rotation.set(road.pitch(d)*Math.cos(angle),road.yaw(d)+angle,0,'YXZ')
+}
+
+function hazard(clip,[at,kind],scene,road,index){
+  const d=road.events[index].d
   const human=['walk','run','cross'].includes(kind)
   const wildlife=kind==='deer'||kind==='sheep'
   const bike=kind==='bike'
-  const actor=human||bike?walker(bike?0xffcb23:0xc23620,bike):wildlife?animal(kind==='deer'):
-    car(kind==='van'?0xf9f8ec:0xb92219,kind==='van')
-  const reversing=kind==='reverse'
-  const lamps=kind==='pull'||reversing?[box(actor,0x501e14,.73,.8,2.11,.23,.15,.05)]:[]
-  if(reversing)lamps.push(box(actor,0x501e14,-.73,.8,2.11,.23,.15,.05))
+  const model={van:'van',pull:'hatchback-sports',reverse:'sedan',right:'suv'}
+  const coat=kind==='run'?0xff6a17:road.dark?0x54e4ff:0x3896f8
+  const actor=human?pedestrian(kind==='run',1.76,coat):bike?cyclist():wildlife?animal(kind==='deer'):
+    vehicle(model[kind],kind==='van'?0xf6f4ef:0xbb3524,road.lit,kind)
+  if(human||wildlife||bike)groundShadow(actor,.98,human?.86:2.1)
+  else groundShadow(actor,2.6,5.8)
   if(bike){
-    const barrier=car(0xffead6)
-    barrier.position.set(road.x(d+7)-3.4,0,-d-7)
-    barrier.rotation.y=road.yaw(d+7)
+    const barrier=vehicle('hatchback-sports',0xe4dacf)
+    groundShadow(barrier,2.6,5.8)
+    place(barrier,road,d+7,-3.64,0)
     scene.add(barrier)
   }
   scene.add(actor)
   return time=>{
-    const t=Math.max(0,time-at)
-    const {offset,angle,travel}=pose(kind,time-at,clip.speed)
+    const t=time-at
+    const {offset,angle,travel,metres}=pose(kind,t,clip.speed)
     if(human||wildlife){
-      actor.animate(t)
-      actor.visible=Math.abs(offset)<16
+      actor.visible=Math.abs(offset)<(human?6.2:14)
+      actor.animate(human?t:Math.max(0,t))
+    }else if(bike)actor.animate(time)
+    else{
+      const next=pose(kind,t+.04,clip.speed)
+      const turn=T.MathUtils.clamp((next.angle-angle)*8,-.39,.39)
+      const reversing=kind==='reverse'&&t<=5
+      actor.animate(metres,t,reversing?-turn:turn)
     }
-    if(bike)actor.animate(time)
-    for(const lamp of lamps){
-      const lit=t>0&&(reversing?t<4.45:t<3&&t%.8<.4)
-      lamp.material.emissive.setHex(lit?(reversing?0xffffff:0xffa600):0)
-    }
-    const onPavement=human&&Math.abs(offset)>3.62
-    actor.position.set(road.x(d+travel)+offset,onPavement?.12:0,-d-travel)
-    actor.rotation.y=angle+road.yaw(d+travel)
+    const onPavement=human&&Math.abs(offset)>road.width
+    place(actor,road,d+travel,offset,angle,onPavement?.12:0)
   }
 }
-export function createDrive(canvas,clip){
-  const renderer=new T.WebGLRenderer({canvas,antialias:true})
-  renderer.setSize(1152,648,false)
-  const scene=new T.Scene(),camera=new T.PerspectiveCamera(53,16/9,.06,215)
-  scene.background=new T.Color([0xabdaff,0xdce5e9,0xffd8b0,0xabcbe2][clip.id%4])
-  scene.fog=new T.Fog(scene.background,45,176)
-  const road=street(scene,clip)
-  const signs=trafficSigns(scene,clip,road)
-  const actors=clip.events.map(event=>hazard(clip,event,scene,road))
-  for(let i=0;i<6;i++){
+
+function background(scene,clip,road,actors){
+  for(let i=0;i<7;i++){
     const at=3+i*8+clip.id%4
     if(clip.events.some(([start])=>Math.abs(at-start-3)<7))continue
-    const other=car(paint[(i+clip.id)%paint.length],i===3)
+    const other=vehicle(['sedan','suv','hatchback-sports','van'][i%4],paint[(i+clip.id)%paint.length],road.lit)
+    groundShadow(other,2.6,5.8)
     scene.add(other)
     actors.push(t=>{
       const d=distance(clip,at)+(at-t)*10
-      other.position.set(road.x(d)+1.8,0,-d)
-      other.rotation.y=Math.PI+road.yaw(d)
+      other.visible=d>distance(clip,t)-5&&d<road.max-5
+      place(other,road,d,1.74,Math.PI)
+      other.animate(t*10,t)
     })
   }
-  // Roadside foot traffic moving along the pavement, away from the danger zone.
-  if(clip.setting!=='country')for(let i=1;i<12;i++){
-    const along=45*i
-    if(clip.events.some(([start])=>Math.abs(position(clip,start)-along)<40))continue
-    const person=walker(paint[i%6])
+  if(road.country)return
+  for(let i=1;i<10;i++){
+    const along=62*i,s=i%2?1:-1
+    if(!road.clear(along,43)||road.open(s,along,21)||along>road.max)continue
+    const person=pedestrian(false,1.62+i%3*.09)
     scene.add(person)
     actors.push(t=>{
-      const d=along+Math.sin(t/12+i)*13
-      person.position.set(road.x(d)+(i%2?4.55:-4.55),.12,-d)
-      person.rotation.y=road.yaw(d)+(Math.cos(t/12+i)>0?0:Math.PI)
-      person.animate(t)
+      const phase=(t+i*3)%28
+      const d=along+1.26*(14-Math.abs(phase-14))
+      person.visible=d>distance(clip,t)&&d-distance(clip,t)<98
+      if(!person.visible)return
+      place(person,road,d,s*4.56,phase>=14?Math.PI:0,.12)
+      person.animate(.86*t+i)
     })
   }
-  const light=lightStreet(scene,clip,renderer)
+}
+
+export async function createDrive(canvas,clip){
+  const renderer=new T.WebGLRenderer({canvas,antialias:true})
+  renderer.setSize(1152,648,false)
+  try{
+    await loadCast(renderer)
+    return await buildScene(clip,renderer)
+  }catch(error){
+    renderer.dispose()
+    throw error
+  }
+}
+
+async function buildScene(clip,renderer){
+  const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,16/9,.085,218)
+  const road=street(scene,clip)
+  await warningSign(scene,road)
+  const actors=clip.events.map((event,i)=>hazard(clip,event,scene,road,i))
+  actors.push(...road.animate)
+  background(scene,clip,road,actors)
+  scene.traverse(o=>{
+    if(o.isMesh&&!o.isInstancedMesh&&o.material.isMeshStandardMaterial){
+      o.castShadow=true
+      o.receiveShadow=true
+    }
+  })
+  const light=lightStreet(scene,road,renderer)
   return {
     draw(t){
-      const d=distance(clip,t)
-      camera.position.set(road.x(d)-1.28,1.36,-d)
-      camera.lookAt(road.x(d+18)-1.38,1.03,-d-18)
-      light.move(d)
+      const d=distance(clip,t),lead=d+16
+      camera.position.set(road.x(d)-1.27,road.y(d)+1.28,-d)
+      camera.lookAt(road.x(lead)-1.34,road.y(lead)+.61,-lead)
+      light.move(t,camera)
       actors.forEach(fn=>fn(t))
       renderer.render(scene,camera)
+      return renderer.info
     },
     dispose(){
       scene.traverse(o=>{
-        o.geometry?.dispose();o.material?.dispose()
+        if(o.isSkinnedMesh){o.skeleton.dispose();o.material.dispose();return}
+        o.geometry?.dispose()
+        o.material?.map?.dispose()
+        o.material?.dispose()
         if(o.isInstancedMesh)o.dispose()
       })
       light.dispose()
-      signs.forEach(texture=>texture.dispose())
+      renderer.resetState()
       renderer.dispose()
     }
   }

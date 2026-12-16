@@ -1,96 +1,137 @@
 import * as T from 'three'
-import {position} from './motion'
-import {box,mesh} from './models'
+import {roadSurface} from './surface.js'
+import {frontages,masonry} from './frontages.js'
+import {routeFor} from './routes.js'
+import {vehicle} from './cast.js'
+import {paint} from './models.js'
+import {streetDetails} from './streetDetails.js'
 
-export function street(scene,clip){
-  const {id,setting,speed}=clip
+function kit(scene,road,id){
   let seed=632+id
-  const rand=()=> (seed=seed*16807%2147483647)/2147483647
-  const country=setting==='country',town=setting==='town'
-  const curves=[.009,.013,.008,.011]
-  const k=curves[id%4]
-  const x=d=>12*Math.sin(k*d+id)
-  const yaw=d=>-Math.atan(12*k*Math.cos(k*d+id))
-  const events=clip.events.map(([at])=>position(clip,at))
-  const unit=new T.BoxGeometry()
-  const leaf=new T.IcosahedronGeometry(1,1)
-  const roof=new T.CylinderGeometry(0,1,1,4)
-  const pole=new T.CylinderGeometry(1,1,1,8)
-  const layers=new Map([unit,leaf,roof,pole].map(g=>[g,[]]))
-  const place=(geometry,c,offset,y,d,w,h,l,rotation=0)=>{
-    const obj=new T.Object3D()
-    obj.position.set(x(d)+offset,y,-d)
-    obj.rotation.y=yaw(d)+rotation
+  const random=()=> (seed=seed*16807%2147483647)/2147483647
+  const unit=new T.BoxGeometry(),leaf=new T.IcosahedronGeometry(1,1)
+  const cone=new T.ConeGeometry(1,1,8)
+  const gable=new T.Shape().moveTo(-.5,0).lineTo(.5,0).lineTo(0,1).closePath()
+  const roof=new T.ExtrudeGeometry(gable,{depth:1,bevelEnabled:false}).translate(0,0,-.5)
+  const lamp=new T.BoxGeometry(),wall=new T.BoxGeometry()
+  const layers=new Map([unit,leaf,roof,cone,lamp,wall].map(g=>[g,new Map()]))
+  const obj=new T.Object3D()
+  const place=geometry=>(color,offset,y,d,w,h,l,rotation=0)=>{
+    obj.position.set(road.x(d)+offset,y+road.y(d),-d)
+    obj.rotation.set(road.pitch(d),road.yaw(d)+rotation,0,'YXZ')
     obj.scale.set(w,h,l)
     obj.updateMatrix()
-    layers.get(geometry).push([obj.matrix,new T.Color(c)])
+    const bins=layers.get(geometry),bin=Math.floor(d/94)
+    if(!bins.has(bin))bins.set(bin,[])
+    bins.get(bin).push([obj.matrix.clone(),new T.Color(color)])
   }
-  const block=(...args)=>place(unit,...args)
-  const max=speed*clip.duration+180
-  box(scene,country?0x84974a:0x7e9658,0,-.19,-max/2,500,.25,max+200)
-  const stone=[0xb26e51,0xd3b08f,0xebdfbc,0x955a47,0xe4dcc6]
-  function house(s,d){
-    const h=town?8+Math.floor(rand()*3)*3:5.9
-    const wall=stone[Math.floor(rand()*stone.length)]
-    const side=town?9:12
-    block(wall,side*s,h/2,d,6,h,9.8)
-    if(!town){
-      place(roof,id%2?0x73483d:0x525054,side*s,h+1.32,d,5,2.8,7.6,.785)
-      block(0x885548,(side+1)*s,h+1.6,d+2,1,3.6,.85)
-      block(0x485e2c,s*6,.52,d+2,1,1.1,6)
-    }
-    for(let y=1.6;y<h;y+=3)for(const dz of [-3,0,3]){
-      block(0xf8eddf,s*(side-3),y,d+dz,.25,1.84,1.64)
-      block(dz===0&&y<2?0x334742:0x415565,s*(side-3.07),y,d+dz,.24,1.61,1.39)
-      block(0xd1d0c9,s*(side-3.2),y,d+dz,.05,1.61,.055)
+  function install(){
+    for(const [geometry,bins] of layers){
+      const material=geometry===lamp?new T.MeshBasicMaterial():geometry===wall?masonry():new T.MeshLambertMaterial({flatShading:true})
+      for(const items of bins.values()){
+        const layer=new T.InstancedMesh(geometry,material,items.length)
+        items.forEach(([matrix,c],i)=>{layer.setMatrixAt(i,matrix);layer.setColorAt(i,c)})
+        layer.castShadow=geometry!==lamp
+        layer.receiveShadow=true
+        scene.add(layer)
+      }
     }
   }
-  function tree(s,d,side){
-    const r=1.6+rand()*1.7
-    place(pole,0x694a35,s*side,2,d,.23,4,.23)
-    place(leaf,rand()>.5?0x507636:0x345a35,s*side,3+r,d,r,1.3*r,r)
-    place(leaf,0x668c41,s*(side-1),3+r,d-1,.8*r,.9*r,.83*r)
+  return {random,install,block:place(unit),wallPanel:place(wall),leaf:place(leaf),roof:place(roof),pine:place(cone),lamp:place(lamp)}
+}
+
+export function street(scene,clip){
+  const road=routeFor(clip)
+  const {country,max,layout,clear,open,snow,dark}=road
+  const props=kit(scene,road,clip.id)
+  const {random,block,leaf,pine,lamp}=props
+  roadSurface(scene,road,block)
+  streetDetails(scene,road,props)
+  const {house,publicBuilding}=frontages(scene,road,props)
+  const forest=layout==='forest'||snow,quay=layout==='quay'
+  const urban=['shops','market','station','centre'].includes(layout)
+  function tree(s,d,offset){
+    const r=1.55+random()*1.95
+    block(0x574333,s*offset,2.6,d,.38,5.46,.42)
+    if(forest&&random()>.28){
+      for(let i=0;i<3;i++){
+        const w=r*(1-i*.21)
+        pine(0x23473b,s*offset,3+r+i*2,d,w,r+2,w)
+        if(snow)pine(0xe1ebf7,s*offset,3.5+r+i*2,d,w*.94,r+1.8,w*.94)
+      }
+    }else{
+      const autumn=['stone','pasture','market'].includes(layout)
+      const palette=autumn?[0xa5512a,0xd09031,0x7e7931]:[0x29472b,0x416233,0x66853c]
+      for(let i=0;i<6;i++){
+        const a=i*2.4
+        leaf(snow?0xbac7d1:palette[Math.floor(random()*3)],s*offset+Math.cos(a)*r*.5,
+          2.1+r+i*.51,d+Math.sin(a)*r*.59,r*.85,r*.96,r*.91)
+      }
+    }
   }
-  for(let d=-24;d<max;d+=3){
-    block(0x505359,0,-.05,d,7.24,.1,3.16)
-    if(d%6===0)block(0xf9f4d9,0,.009,d,.115,.01,2)
-    for(const s of [-1,1]){
-      const junction=events.findIndex((e,i)=>{
-        const kind=clip.events[i][1]
-        if(kind==='right')return s>0&&Math.abs(d-e)<4
-        if(kind==='reverse'||kind==='van')return s<0&&Math.abs(d-e)<4
-        return false
-      })>=0
-      const bay=s<0&&events.some((e,i)=>['pull','bike'].includes(clip.events[i][1])&&d>e-5&&d<e+12)
-      if(junction)block(0x55595d,s*8,-.048,d,9,.09,3.2)
-      else if(bay)block(0x636669,s*4.55,-.048,d,2.3,.09,3.2)
-      else if(!country){
-        block(0xb0aba4,s*4.68,.043,d,2.22,.16,3.14)
-        block(0xd2ccbc,s*3.64,.073,d,.19,.13,3.14)
+  for(const s of [-1,1]){
+    const river=quay&&s===1
+    for(let d=-18;d<max;d+=4){
+      if(d%28===0&&!river){
+        leaf(snow?0xe8eef3:country?0x748449:0x627751,s*62,0,d,38,10+random()*17,36)
+        if(country)leaf(snow?0xbccad7:0x61714b,s*34,-3,d,21,8+random()*7,30)
+      }
+      if(river){
+        block(0x49525a,6.28,.57,d,.09,1.25,.09)
+        for(const h of [.52,1.13])block(0x49525a,6.28,h,d,.08,.08,4.16)
+        if(d%12===0){
+          block(0x646b59,64,.67,d,18,4,14)
+          block(0xb79779,63,4,d,11,9+random()*22,12)
+        }
+        continue
+      }
+      if(!country&&d%28===0&&clear(d,11)&&!open(s,d,2)){
+        block(0x41484a,s*5.55,3.59,d,.108,7.2,.108)
+        block(0x41484a,s*4.45,7.17,d,2.3,.13,.14)
+        lamp(dark?0xffe6ac:0xb7babc,s*3.24,7.1,d,1.04,.15,.38)
+      }
+      if(open(s,d,2)||!clear(d,8))continue
+      if(country){
+        if(forest||layout==='fields'){
+          const h=forest?1.36:.88
+          leaf(snow?0xcdd9de:0x4b612e,s*6,h*.42,d,1.38,h*.75,3.65)
+        }else{
+          block(0x6f573f,s*5.4,.5,d,.18,1.3,.18)
+          for(const h of [.44,.92])block(0x836042,s*5.4,h,d,.12,.13,4.25)
+        }
+        if(random()<(forest?.88:.18))tree(s,d,7+random()*8)
+        if(forest)tree(s,d,16+random()*6)
+        if(!forest&&d%88===0){
+          block(0x9d6146,s*25,2,d,11,4.2,16)
+          props.roof(0x5c6160,s*25,4,d,12,3,17)
+        }
       }else{
-        block(0xe4e2d4,s*3.39,.009,d,.1,.011,3.17)
-        if(!events.some(e=>Math.abs(d-e)<4))block(0x435e29,s*6,.5,d,1.2,1.18,3.22)
-      }
-      if(d%18===0&&!country){
-        tree(s,d,22+rand()*6)
-        block(0xc1b3a1,s*32,3,d,8,7,15)
-      }
-      if(events.some(e=>Math.abs(d-e)<10))continue
-      if(d%12===0&&!country)house(s,d)
-      if(d%12===6&&(country||rand()>.4))tree(s,d,country?8+rand()*6:5.61)
-      if(country&&d%24===0)place(leaf,0x728953,s*47,0,d,32,8+rand()*16,32)
-      if(!country&&d%30===0){
-        place(pole,0x39434a,s*4,3.4,d,.07,6.8,.07)
-        block(0x363b40,s*3.28,6.75,d,1.63,.14,.24)
-        block(0xffefbd,s*2.75,6.68,d,.69,.09,.24)
+        if(d%12===0)tree(s,d,19+random()*5)
+        if(!urban&&d%16===0&&random()>.42)tree(s,d,5.76)
+        if(layout==='gardens'&&d%12===0)tree(s,d,7.9)
       }
     }
+    if(country||river)continue
+    const landmark=layout==='school'||layout==='station'
+    const centre=road.events[0].d
+    if(landmark&&s===1)publicBuilding(s,centre,layout.toUpperCase())
+    for(let d=-10;d<max;d+=urban?10:13){
+      const gap=open(s,d,6)
+      if((gap&&gap.type!=='parking'&&gap.type!=='bay')||(landmark&&s===1&&Math.abs(d-centre)<21))continue
+      if(layout==='estate'&&s===1&&d%5<2){
+        tree(s,d,9)
+        tree(s,d+3,14)
+      }else house(s,d,urban)
+    }
+    for(const {d,type,side} of road.openings){
+      if(type!=='parking'||side!==s)continue
+      const car=vehicle(random()>.5?'sedan':'hatchback-sports',paint[Math.floor(random()*paint.length)])
+      car.position.set(road.x(d)+s*(road.width+.92),road.y(d),-d)
+      car.rotation.y=(s===1?Math.PI:0)+road.yaw(d)
+      car.rotation.x=road.pitch(d)*-s
+      scene.add(car)
+    }
   }
-  for(const [geometry,items] of layers){
-    if(!items.length){geometry.dispose();continue}
-    const layer=new T.InstancedMesh(geometry,new T.MeshLambertMaterial(),items.length)
-    items.forEach(([matrix,c],i)=>{layer.setMatrixAt(i,matrix);layer.setColorAt(i,c)})
-    scene.add(layer)
-  }
-  return {x,yaw}
+  props.install()
+  return road
 }

@@ -1,10 +1,7 @@
 import * as T from 'three'
-const tyre=0x1a1c21
-const glass=0x253845
-const silver=0xc4c9ce
 export const paint=[0xe6e4db,0x145273,0xb32525,0x454855,0xced1cd,0x268c8b]
 
-export function mesh(parent,geometry,color,x,y,z){
+function mesh(parent,geometry,color,x,y,z){
   const material=new T.MeshStandardMaterial({color,roughness:.76})
   const item=new T.Mesh(geometry,material)
   item.position.set(x,y,z)
@@ -14,91 +11,94 @@ export function mesh(parent,geometry,color,x,y,z){
 export function box(parent,color,x,y,z,w,h,d){
   return mesh(parent,new T.BoxGeometry(w,h,d),color,x,y,z)
 }
-function wheel(g,x,y,z,r){
-  for(const [rad,depth,c] of [[r,.19,tyre],[r*.6,.2,silver],[r*.35,.205,0x3e4650]]){
-    mesh(g,new T.CylinderGeometry(rad,rad,depth,16),c,x,y,z).rotation.z=Math.PI/2
+function oval(g,color,x,y,z,w,h,l){
+  const part=mesh(g,new T.SphereGeometry(1,12,8),color,x,y,z)
+  part.scale.set(w,h,l)
+  return part
+}
+
+const up=new T.Vector3(0,1,0)
+function rod(group,color,r,a,b){
+  const part=mesh(group,new T.CylinderGeometry(r,r,1,8),color,0,0,0)
+  const delta=new T.Vector3()
+  function connect(start,end){
+    const source=new T.Vector3(...start)
+    delta.set(...end).sub(source)
+    part.position.copy(source).addScaledVector(delta,.5)
+    part.scale.y=delta.length()
+    part.quaternion.setFromUnitVectors(up,delta.normalize())
   }
+  if(a)connect(a,b)
+  return connect
 }
-function body(g,color,levels){
-  const verts=[],faces=[]
-  levels.forEach(([y,w,front,rear],i)=>{
-    verts.push(-w,y,front,w,y,front,w,y,rear,-w,y,rear)
-    if(i)for(let j=0;j<4;j++){
-      const a=4*i+j,b=4*i+(j+1)%4
-      faces.push(a,b,a-4,b,b-4,a-4)
-    }
-  })
-  const end=levels.length*4-4
-  faces.push(end,end+2,end+1,end,end+3,end+2)
-  const geo=new T.BufferGeometry()
-  geo.setAttribute('position',new T.Float32BufferAttribute(verts,3))
-  geo.setIndex(faces);geo.computeVertexNormals()
-  mesh(g,geo,color,0,0,0).material.side=T.DoubleSide
-}
-export function car(color,van=false){
+
+export function cyclist(){
   const g=new T.Group()
-  box(g,0x32373d,0,.021,0,1.94,.016,4.2)
-  body(g,color,[[.2,.82,-2,2],[.48,.9,-2.12,2.08],[.85,.88,-2,2],[1,.85,-1.42,1.94]])
-  const top=van?2.24:1.53
-  body(g,glass,[[.95,.84,-1.41,1.88],[top,.71,van?-.86:-.53,1.46]])
-  box(g,color,0,top,van?.3:.46,1.44,.07,van?2.4:2.05)
-  if(van)box(g,color,0,1.56,.84,1.77,1.45,2.36)
-  for(const s of [-1,1]){
-    for(const z of [-1.33,1.32])wheel(g,.82*s,.335,z,.335)
-    box(g,color,s*.79,1.22,.29,.1,.54,.095).rotation.z=s*.18
-    box(g,color,s*.94,1,-.78,.24,.15,.21)
-    box(g,0xfcf9e7,s*.61,.73,-2.05,.43,.18,.09)
-    box(g,0xa30d0a,s*.63,.75,2.049,.4,.25,.09)
+  const tyre=0x191d21,frame=0xda4b28,coat=0xf7cb19,jeans=0x273244
+  const movers=[]
+  oval(g,coat,0,1.3,-.1,.217,.373,.163).rotation.x=-.48
+  oval(g,0x88543d,0,1.72,-.29,.128,.155,.14)
+  oval(g,0xe8e7d8,0,1.81,-.286,.151,.104,.188)
+  box(g,tyre,0,1.22,-.58,.64,.039,.04)
+  rod(g,tyre,.024,[0,1.22,-.58],[0,.35,-.55])
+  for(const z of [-.55,.55]){
+    const wheel=new T.Group()
+    g.add(wheel)
+    wheel.position.set(0,.35,z)
+    mesh(wheel,new T.TorusGeometry(.328,.022,6,32),tyre,0,0,0).rotation.y=Math.PI/2
+    for(let i=0;i<8;i++)box(wheel,0xa5a8b0,0,0,0,.006,.646,.006).rotation.x=i*Math.PI/8
+    movers.push(t=>wheel.rotation.x=-3.1*t/.35)
+    rod(g,frame,.022,[0,.35,z],[0,.31,0])
+    rod(g,frame,.022,[0,.35,z],[0,.98,.13])
   }
-  box(g,tyre,0,.55,-2.11,.97,.32,.05)
-  box(g,0xffb616,0,.59,2.086,.53,.14,.02)
-  for(let i=-3;i<=3;i++)box(g,0x292216,i*.061,.59,2.098,.033,.083,.006)
-  box(g,0xf1f1ed,0,.54,-2.14,.53,.14,.02)
-  box(g,tyre,0,.3,2.04,1.6,.1,.05)
+  rod(g,frame,.027,[0,.31,0],[0,.98,.13])
+  rod(g,frame,.026,[0,.31,0],[0,.94,-.56])
+  box(g,0xef1919,0,.78,.47,.095,.065,.04).material.emissive.setHex(0xb10500)
+  for(const s of [-1,1]){
+    const x=.11*s
+    rod(g,coat,.068,[.17*s,1.51,-.19],[.29*s,1.26,-.32])
+    rod(g,coat,.055,[.29*s,1.26,-.32],[.27*s,1.22,-.58])
+    const hip=[x,1,.104],thigh=rod(g,jeans,.092),shin=rod(g,jeans,.066)
+    const foot=oval(g,tyre,x,.3,0,.066,.052,.138)
+    const crank=rod(g,tyre,.02)
+    movers.push(t=>{
+      const y=.34+s*.161*Math.cos(t*5.8),z=-s*.161*Math.sin(t*5.8)
+      const dy=y-hip[1],dz=z-hip[2]
+      const bend=Math.sqrt(.447**2/(dy*dy+dz*dz)-.25)
+      const knee=[x,1+dy/2-dz*bend,.104+dz/2+dy*bend]
+      thigh(hip,knee)
+      shin(knee,[x,y,z+.04])
+      foot.position.set(x,y,z)
+      crank([0,.31,0],[x,y-.04,z])
+    })
+  }
+  g.animate=t=>movers.forEach(fn=>fn(t))
   return g
 }
-function sphere(g,c,x,y,z,r){
-  return mesh(g,new T.SphereGeometry(r,12,10),c,x,y,z)
-}
-export function walker(colour,cycle=false){
-  const g=new T.Group()
-  const base=cycle?.26:0
-  sphere(g,0xa86544,0,1.59+base,0,.15)
-  sphere(g,0xa86544,0,1.575+base,-.14,.035)
-  sphere(g,cycle?0xeef375:0x31201c,0,1.66+base,.02,.155)
-  box(g,colour,0,1.16+base,0,.43,.58,.26)
-  const legs=[]
-  for(const s of [-1,1]){
-    box(g,colour,s*.257,1.19+base,-.12,.128,.55,.14).rotation.x=cycle?1:.38
-    sphere(g,0xa86544,s*.257,(cycle?1.02:.91)+base,cycle?-.37:-.225,.07)
-    const leg=new T.Group()
-    g.add(leg);leg.position.set(.11*s,.92+base,0)
-    box(leg,0x253149,0,-.41,0,.16,.87,.195)
-    box(leg,0x1e2023,0,-.85,-.033,.175,.12,.29)
-    legs.push(leg)
-    if(cycle){
-      mesh(g,new T.TorusGeometry(.345,.041,7,24),tyre,0,.37,.58*s).rotation.y=Math.PI/2
-      box(g,tyre,0,.72,s*.32,.06,.94,.07).rotation.x=-s*.57
-    }
-  }
-  if(cycle){
-    box(g,0xb82c16,0,.65,0,.065,.07,1)
-    box(g,tyre,0,1.22,-.56,.62,.06,.06)
-  }
-  g.animate=t=>legs.forEach((l,i)=>l.rotation.x=Math.sin(8*t+i*Math.PI)*.5)
-  return g
-}
+
 export function animal(deer){
-  const g=new T.Group(),c=deer?0x935638:0xefece0
-  sphere(g,c,0,.78,0,.45).scale.set(.77,.78,1.6)
-  box(g,c,0,1.03,-.52,.24,.78,.28).rotation.x=-.43
-  box(g,c,0,1.39,-.82,.27,.32,.51)
+  const g=new T.Group(),c=deer?0x864729:0xf3efdc,face=deer?c:0x413533
+  const body=oval(g,c,0,.86,0,.3,.33,.68)
+  oval(g,c,0,1.14,-.54,.16,.42,.18).rotation.x=-.48
+  oval(g,face,0,1.43,-.78,.154,.171,.271)
+  oval(g,0x392821,0,1.4,-1.02,.079,.062,.062)
+  oval(g,0xefe6cd,0,.96,.63,.066,.16,.092)
   const legs=[]
   for(const s of [-1,1]){
-    box(g,c,s*.14,1.6,-.73,.1,.25,.08).rotation.z=-s*.56
-    for(const d of [-1,1])legs.push(box(g,c,.19*s,.36,d*.42,.1,.75,.11))
+    oval(g,face,s*.157,1.59,-.67,.064,.17,.052).rotation.z=-s*.56
+    for(const d of [-1,1]){
+      const leg=new T.Group()
+      g.add(leg)
+      leg.position.set(.16*s,.79,d*.403)
+      oval(leg,face,0,-.37,0,.061,.425,.062)
+      oval(leg,0x312423,0,-.745,-.018,.058,.06,.09)
+      legs.push(leg)
+    }
   }
-  g.animate=t=>legs.forEach((l,i)=>l.rotation.x=Math.sin(9*t+i*3)*.38)
-  if(!deer)g.scale.setScalar(.76)
+  g.animate=t=>{
+    body.position.y=.86+.048*Math.abs(Math.sin(9*t))
+    legs.forEach((l,i)=>l.rotation.x=Math.sin(9*t+(i===1||i===2?Math.PI:0))*.53)
+  }
+  if(!deer)g.scale.set(.86,.635,.75)
   return g
 }

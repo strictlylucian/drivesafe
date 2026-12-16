@@ -4,7 +4,11 @@
 .screen:focus-visible{outline-offset:-4px}
 .screen canvas{display:block;width:100%;aspect-ratio:16/9}
 .screen .btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
-.bonnet{position:absolute;bottom:-9%;height:16%;left:-12%;width:118%;background:linear-gradient(165deg,#506170,#202931 28%,#0f151b 32%);border-radius:48% 49% 0 0;border-top:2px solid #81909c}
+.loadScene{position:absolute;inset:18%;display:grid;place-items:center}
+.bonnet{position:absolute;bottom:-9%;height:14%;left:-12%;width:118%;background:linear-gradient(173deg,#838c95,#475664 22%,#161d23 26%,#101417 43%,#292e33 45%);border-radius:48% 49% 0 0;border-top:2px solid #81909c}
+.wipers i{position:absolute;bottom:2.1%;right:4%;width:47%;height:.76%;border-radius:40%;background:#15191b;box-shadow:0 -1px #575959;transform:rotate(var(--sweep));transform-origin:right center;opacity:.83}
+.wipers i:first-child{right:49%;width:43%}
+.wipers i:after{content:'';position:absolute;right:0;bottom:-110%;width:65%;height:130%;background:#191c20;transform:rotate(4deg)}
 .strip{display:flex;min-height:32px;align-items:center;gap:5px;color:#ff5045;padding:6px 16px;overflow:hidden}
 .strip small{margin-left:auto;color:white}
 .scene input{width:95%;display:block;margin:2px auto 16px}
