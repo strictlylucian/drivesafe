@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {sideStreets} from './connections.js'
 
 // Longitudinal UVs stay fixed in metres as the road bends. The second
 // coordinate runs along the road and the first measures distance from centre.
@@ -50,7 +51,9 @@ function ribbon(scene,road,left,right,height,material,name,terrain=false){
     const i=vertices.length/3
     for(const [index,offset] of offsets.entries()){
       const reach=Math.max(0,Math.abs(offset)-31)
-      const rise=terrain?Math.min(1,reach/36)**1.6*(12+7*Math.sin(d*.035+offset*.05)+5*Math.cos(d*.052-offset*.092)):0
+      const cut=terrain&&road.openings.find(o=>o.type==='junction'&&o.side===Math.sign(offset))
+      const slope=cut?Math.min(1,Math.max(0,(Math.abs(cut.d-d)-8)/29)):1
+      const rise=terrain?slope*Math.min(1,reach/36)**1.6*(12+7*Math.sin(d*.035+offset*.05)+5*Math.cos(d*.052-offset*.092)):0
       vertices.push(road.x(d)+offset,road.y(d)+height+rise,-d)
       uv.push(offset,d)
       const n=i+index
@@ -68,7 +71,8 @@ function ribbon(scene,road,left,right,height,material,name,terrain=false){
   scene.add(strip)
 }
 
-export function roadSurface(scene,road,{block,paving},assets){
+export function roadSurface(scene,road,props,assets){
+  const {block,paving}=props
   const {width:w,snow,layout,country,wet}=road
   const grass=layout==='pasture'?0xffe69a:wet?0xb0b5a8:0xeff0cb
   const ground=snow?new T.MeshLambertMaterial({color:0xe8eef6}):
@@ -76,7 +80,9 @@ export function roadSurface(scene,road,{block,paving},assets){
   if(!snow)ground.map.repeat.set(.25,.25)
   ribbon(scene,road,-190,layout==='quay'?7:190,-.055,ground,snow?'Landscape':'Grass',country)
   if(layout==='quay')ribbon(scene,road,6,150,-1.25,new T.MeshLambertMaterial({color:0x598ca3}),'Landscape')
-  ribbon(scene,road,-w,w,0,asphalt(road,assets.asphalt),'Road')
+  const tarmac=asphalt(road,assets.asphalt)
+  ribbon(scene,road,-w,w,0,tarmac,'Road')
+  sideStreets(scene,road,props,tarmac)
   const white=snow?0xa4acb4:0xf5f0de
   for(let d=-15;d<road.max;d+=1){
     const junction=road.openings.some(o=>o.type==='junction'&&Math.abs(d-o.d)<24)
@@ -89,8 +95,7 @@ export function roadSurface(scene,road,{block,paving},assets){
       if(opening){
         const bay=opening.type==='bay'||opening.type==='parking'
         const drive=opening.type==='drive'
-        const depth=bay?2.1:drive?8:28
-        block(bay?0x66696b:0x52545a,s*(w+depth/2),-.049,d,depth+.08,.094,1.31)
+        if(bay)block(0x66696b,s*(w+1.05),-.049,d,2.18,.094,1.31)
         if(bay&&!country)paving(0xe2dfdb,s*(w+2.65),.028,d,1.12,.18,1.24)
         if(!drive&&d%2===0)block(white,s*(w-.09),.009,d,.09,.009,.94)
         continue
@@ -106,13 +111,5 @@ export function roadSurface(scene,road,{block,paving},assets){
         }
       }
     }
-  }
-  for(const o of road.openings){
-    if(o.type!=='junction')continue
-    const dir=-o.side
-    for(const gap of [.38,.65])for(let i=0;i<4;i++){
-      block(white,o.side*(w+gap),.014,o.d+dir*(.36+.88*i),.12,.01,.63)
-    }
-    for(let i=0;i<5;i++)block(white,o.side*(w+2.5+i*4),.012,o.d,2,.01,.12)
   }
 }

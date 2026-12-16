@@ -1,9 +1,41 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {all,signs} from '../src/data/bank.js'
+import {all,signs,mock,topics,caseStudy} from '../src/data/bank.js'
+import {questionOrder} from '../src/questionOrder.js'
 import {reference} from '../src/data/references.js'
 import {groups} from '../src/data/signNotes.js'
 import {loadProgress,markAnswers} from '../src/attempt.js'
+
+test('new and skipped questions get a modest advantage over previous answers',()=>{
+  const [correct,wrong,skipped,fresh,legacy]=all
+  const history=markAnswers(loadProgress(null),[correct,wrong,skipped],{
+    [correct.id]:correct.choices[0],[wrong.id]:wrong.choices[1]
+  })
+  history.answers[legacy.id]=false
+  const pool=[correct,wrong,skipped,fresh,legacy]
+  // Ranks before weighting are 1, 1, 1.2, 1.4, 1 respectively.
+  const draws=[1,1,1.2,1.4,1].map(x=>1-Math.exp(-x))
+  assert.deepEqual(questionOrder(pool,history,()=>draws.shift()),[skipped,fresh,correct,wrong,legacy])
+  const other=[.1,.9]
+  assert.deepEqual(questionOrder([correct,fresh],history,()=>other.shift()),[correct,fresh])
+  assert.deepEqual(pool,[correct,wrong,skipped,fresh,legacy])
+})
+
+test('weighted mock still samples each topic and keeps the case study together',()=>{
+  const history=loadProgress(null)
+  for(const q of all.slice(0,300))history.answers[q.id]=true
+  const sizes=[]
+  const attempt=mock(items=>items.reverse(),pool=>{
+    sizes.push(pool.length)
+    return questionOrder(pool,history,()=>.5)
+  })
+  assert.equal(sizes.length,2)
+  assert.equal(new Set(attempt.map(q=>q.id)).size,50)
+  assert.equal(attempt.filter(q=>q.image).length,5)
+  assert.deepEqual(new Set(attempt.slice(0,47).map(q=>q.topic)),new Set(topics))
+  assert.deepEqual(attempt.slice(-3),caseStudy)
+  assert.ok(attempt.filter(q=>q.image).every(q=>!history.answers[q.id]))
+})
 
 test('every exercise has a hint and a numbered Highway Code reference',()=>{
   for(const q of all){

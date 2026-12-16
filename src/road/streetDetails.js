@@ -1,5 +1,6 @@
 import * as T from 'three'
 import {box} from './models.js'
+import {riverBridge} from './connections.js'
 
 function crossing(scene,road,{block}){
   const d=road.zebra,w=road.width
@@ -20,18 +21,6 @@ function crossing(scene,road,{block}){
     globe.position.set(x,y+2.74,-d)
     scene.add(globe)
     road.animate.push(t=>globe.material.emissive.setHex(t%1<.5?0xff9900:0x472100))
-  }
-}
-
-function riverBridge(road,{block}){
-  for(const d of [74,road.events[0].d+88]){
-    block(0x797773,22,5.91,d,84,1.32,9.4)
-    for(let i=-12;i<62;i+=2){
-      block(0x355452,i,7,d-4.6,.095,1.19,.09)
-    }
-    for(const h of [6.73,7.45])block(0x355452,24,h,d-4.6,76,.12,.14)
-    for(const s of [-1,1])block(0x918e84,s*6.25,2.43,d,.97,6.42,9.32)
-    for(const off of [20,38,54])block(0x928c84,off,1.44,d,1.6,8.63,9.32)
   }
 }
 

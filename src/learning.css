@@ -24,13 +24,10 @@ body:has(.definition[open]){overflow:hidden}
 .solution summary{font-size:16px;padding:13px 0}
 details:not([open]) summary:after{content:"+"}
 .choice{position:relative}
-.pick{display:grid;place-items:center;flex:none}
-.pick:after{position:absolute;content:"";inset:0;border-radius:14px}
-.pick:focus-visible{outline:0}
-.pick:focus-visible:after{outline:3px solid #1974bf;outline-offset:3px}
+.choice .pick{position:absolute;inset:-1px;display:flex;align-items:center;padding:inherit;border:1px solid transparent;border-radius:inherit}
 .pick:active{scale:1}
-.wording .term{position:relative;z-index:1}
-.choice:has(.pick:enabled){cursor:pointer}
+.wording{margin-inline-start:33px;pointer-events:none}
+.wording .term{position:relative;pointer-events:auto}
 .exam .feedback p{margin:7px 0}
 .mistake{margin:26px 0;border:1px solid var(--line);border-radius:18px;padding:22px 24px 6px}
 .mistake h3{margin:10px 0 16px;font-size:21px;line-height:1.32}

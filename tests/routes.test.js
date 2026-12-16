@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs'
 import {clips,video} from '../src/road/scenarios.js'
 import {routeFor,conditions} from '../src/road/routes.js'
 import {distance,pose,windowLength} from '../src/road/motion.js'
+import {sideStreets,riverBridge,bridgeLocations} from '../src/road/connections.js'
+import {Scene,Raycaster,Vector3} from 'three'
 
 test('all 14 road profiles differ and include poor visibility and low light',()=>{
   const routes=clips.map(routeFor)
@@ -50,6 +52,47 @@ test('side roads and parking bays correspond to the direction of travel',()=>{
         assert.equal(road.open(-1,kind==='bike'?d+7:d).type,'bay')
       }
       assert.ok(road.openings.filter(o=>o.type==='parking').every(o=>Math.abs(o.d-d)>30))
+    }
+  }
+})
+
+test('side streets join the main surface and continue across curves and hills',()=>{
+  const noop=()=>{}
+  for(const clip of [...clips,video]){
+    const road=routeFor(clip)
+    const scene=new Scene()
+    sideStreets(scene,road,{block:noop,paving:noop,wallPanel:noop})
+    const ray=new Raycaster()
+    for(const {type,d,side} of road.openings){
+      if(!['junction','drive'].includes(type))continue
+      for(const offset of [-2,0,2]){
+        const z=d+offset
+        const distances=type==='junction'?[.01,4,29,66,125]:[.01,4,14]
+        for(const along of distances){
+          const x=road.x(z)+side*(road.width+along)
+          ray.set(new Vector3(x,10,-z),new Vector3(0,-1,0))
+          const [hit]=ray.intersectObjects(scene.children)
+          assert.ok(hit&&Math.abs(hit.point.y-road.y(z))<.01,clip.name+' at '+along)
+        }
+      }
+    }
+  }
+})
+
+test('both riverside bridges have continuous decks with supported ends and clear lanes',()=>{
+  const road=routeFor(clips[10])
+  const solids=[]
+  riverBridge(road,{block:(_,x,y,d,w,h)=>solids.push({d,x,y,w,h}),paving:()=>{}})
+  assert.equal(bridgeLocations(road).length,2)
+  for(const d of bridgeLocations(road)){
+    const parts=solids.filter(b=>b.d===d)
+    const deck=parts.find(b=>b.w>=200&&b.h>1)
+    assert.ok(deck)
+    const supports=parts.filter(b=>b.y-b.h/2<0&&b.y+b.h/2>=deck.y-deck.h/2)
+    assert.ok(supports.every(b=>Math.abs(b.x)-b.w/2>road.width))
+    for(const s of [-1,1]){
+      const end=deck.x+s*deck.w/2
+      assert.ok(supports.some(b=>Math.abs(b.x-end)<=b.w/2))
     }
   }
 })

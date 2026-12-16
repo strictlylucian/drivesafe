@@ -5,6 +5,7 @@ import {all,bank,mock,topics} from './data/bank'
 import {useExamGuard,Clock} from './timing'
 import {multipleChoiceMark} from './assessment'
 import {markAnswers} from './attempt'
+import {questionOrder} from './questionOrder'
 import {groups} from './data/signNotes'
 import {reference} from './data/references'
 import {Terms} from './Glossary'
@@ -46,16 +47,17 @@ function session(mode,data){
   const [kind,...parts]=mode.split('-')
   const target=decodeURIComponent(parts.join('-'))
   const group=groups.find(g=>g.key===target)
-  const mix=()=>shuffle(bank.filter(q=>!q.image)).slice(0,8).concat(shuffle(bank.filter(q=>q.image)).slice(0,2))
+  const select=pool=>questionOrder(pool,data)
+  const mix=()=>select(bank.filter(q=>!q.image)).slice(0,8).concat(select(bank.filter(q=>q.image)).slice(0,2))
   const [title,list]=({
-    mock:['Full mock test',()=>mock(shuffle)],quick:['Quick quiz',mix],
+    mock:['Full mock test',()=>mock(shuffle,select)],quick:['Quick quiz',mix],
     video:['Video case study',()=>all.filter(q=>q.video)],
     saved:['Saved questions',()=>all.filter(q=>data.saved.includes(q.id))],
     item:['Question practice',()=>all.filter(q=>q.id===target)],
     retry:['Retry a mistake',()=>all.filter(q=>q.id===target)],
     missed:['My mistakes',()=>all.filter(q=>data.answers[q.id]===false&&(!target||q.topic===target))],
-    signs:[group?.name||'Road signs',()=>shuffle(bank.filter(q=>q.image&&(!target||q.group===target))).slice(0,15)]
-  })[kind]??[topics[+mode],()=>shuffle(bank.filter(q=>q.topic===topics[+mode]))
+    signs:[group?.name||'Road signs',()=>select(bank.filter(q=>q.image&&(!target||q.group===target))).slice(0,15)]
+  })[kind]??[topics[+mode],()=>select(bank.filter(q=>q.topic===topics[+mode]))
     .sort((a,b)=>Number(data.answers[a.id]===true)-Number(data.answers[b.id]===true)).slice(0,10)]
   const questions=list()
   return {title,questions:(mode==='mock'||mode==='video'?questions:shuffle(questions)).map(q=>({...q,options:shuffle(q.choices)}))}

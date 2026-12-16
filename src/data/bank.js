@@ -37,9 +37,9 @@ Which side of the road does the pedestrian approach from in the clip?|The left p
 What should you do when the pedestrian starts crossing your lane?|Slow down and stop to let them cross|Steer right around them|Accelerate ahead of them|Flash your lights and continue|Leave enough space for the pedestrian to finish crossing.
 Before moving off again, what should you check?|Mirrors, the road ahead and both sides|Only the speedometer|Only the pedestrian’s shoes|Only the rear window|Someone else may follow or a cyclist may have drawn alongside you.`).map(q=>({...q,video:true}))
 export const all=[...bank,...caseStudy]
-export function mock(shuffle){
-  const pool=shuffle(written.concat(distances))
+export function mock(shuffle,select=shuffle){
+  const pool=select(written.concat(distances))
   const spread=topics.map(topic=>pool.find(q=>q.topic===topic))
   const rest=pool.filter(q=>!spread.includes(q))
-  return [...shuffle([...spread,...rest.slice(0,28),...shuffle(pictureQuestions).slice(0,5)]),...caseStudy]
+  return [...shuffle([...spread,...rest.slice(0,28),...select(pictureQuestions).slice(0,5)]),...caseStudy]
 }

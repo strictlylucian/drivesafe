@@ -18,6 +18,8 @@ Select a dotted abbreviation for its meaning. Search the question bank by subjec
 
 Practice saves an answer immediately. Mocks save answers only on submission or expiry and hide hints and rule links during the test. **My mistakes** keeps the latest wrong choice for each question until a correct retry. Older progress only recorded a correctness flag, so earlier mistakes have no stored choice.
 
+Tap anywhere on an answer to choose it. Dotted abbreviations open their definitions without selecting an answer. Quick quizzes, sign quizzes and mocks give new questions and timed omissions 1.5 times the draw weight of previously answered questions. Topic practice applies the same weighting within its existing priority group of new and missed questions. Each draw is without replacement, and the mock keeps its topic and picture quotas.
+
 When adding questions, keep the IDs and ordering stable. Add a matching reference and hint row in `driverNotes.js` or `roadNotes.js` at the same topic index. Picture and distance questions use `signNotes.js` and `references.js`.
 
 ## Practice model

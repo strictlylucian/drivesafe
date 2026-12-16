@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {bridgeLocations} from './connections.js'
 
 function wind(material,clock){
   material.onBeforeCompile=shader=>{
@@ -78,7 +79,28 @@ export function landscape(scene,road,assets,random){
     place(name,d,s*setback,-.08,road.yaw(d)-s*Math.PI/2,[scale,scale,scale],tint)
   }
 
+  function sidePlots(){
+    const urban=['shops','market','centre','station'].includes(road.layout)
+    const village=['estate','gardens','stone'].includes(road.layout)
+    for(const {type,side,d} of road.openings){
+      if(type!=='junction'||road.country)continue
+      for(const direction of [-1,1]){
+        const z=d+direction*14
+        if(bridgeLocations(road).some(at=>Math.abs(at-z)<15))continue
+        if(urban||village){
+          const model=urban?'corner-shop-block':'village-house'
+          const scale=urban?.8:.88
+          for(const x of [36,58,80]){
+            place(model,z,road.x(d)-road.x(z)+side*x,-.08,direction===1?0:Math.PI,[scale,scale,scale])
+          }
+        }
+        for(const x of [28,47,71])tree(side,d+direction*8,x)
+      }
+    }
+  }
+
   function install(){
+    sidePlots()
     const chunks=[]
     for(const [name,groups] of bins){
       assets[name].traverse(mesh=>{

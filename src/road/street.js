@@ -5,12 +5,14 @@ import {landscape} from './landscape.js'
 import {vehicle} from './cast.js'
 import {paint} from './models.js'
 import {streetDetails} from './streetDetails.js'
+import {bridgeLocations} from './connections.js'
 
-function riverBank(d,props,plants){
+function riverBank(d,props,plants,road){
   const {block}=props
   block(0x49525a,6.28,.57,d,.09,1.25,.09)
   for(const h of [.52,1.13])block(0x49525a,6.28,h,d,.08,.08,4.16)
-  block(0x646b59,64,.18,d,18,3,4.25)
+  block(0x646b59,118,.18,d,126,3,4.25)
+  if(bridgeLocations(road).some(at=>Math.abs(d-at)<19))return
   if(d%36===0)plants.building('apartment-block',1,d,66,.94)
   if(d%12===0)plants.tree(1,d,56)
 }
@@ -43,6 +45,7 @@ function buildings(s,road,props,plants,front){
   const hall=layout==='market'&&s===-1
   if(hall)plants.building('town-hall',s,centre,22,.7)
   for(let d=-10,i=0;d<max;d+=town?10:13,i++){
+    if(bridgeLocations(road).some(at=>Math.abs(d-at)<15))continue
     const gap=open(s,d,6)
     if(gap&&gap.type!=='parking'&&gap.type!=='bay')continue
     if((landmark||hall)&&Math.abs(d-centre)<(layout==='school'?27:20))continue
@@ -85,9 +88,10 @@ export function street(scene,clip,road,assets){
     const river=layout==='quay'&&s===1
     for(let d=-16;d<max;d+=4){
       if(river){
-        riverBank(d,props,plants)
+        riverBank(d,props,plants,road)
         continue
       }
+      if(bridgeLocations(road).some(at=>Math.abs(d-at)<8))continue
       if(!country&&d%28===0&&clear(d,13)&&!open(s,d,2)){
         block(0x41484a,s*5.55,3.59,d,.108,7.2,.108)
         block(0x41484a,s*4.45,7.17,d,2.3,.13,.14)
