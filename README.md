@@ -12,6 +12,14 @@ Use Node 22.17 or newer with npm. Run `npm ci`, then `npm run dev`. Follow the l
 
 Answers, saved questions, checklist items and results are stored in local storage under `drivesafe-v1`. Changing browser, origin or device creates a separate history. Active attempts are held in memory.
 
+## Mind map
+
+[Open the map](https://strictlylucian.github.io/drivesafe/#map) to edit the driving test example or choose **Start blank**. Use the bottom toolbar to add bubbles, text and images. You can also paste or drop an image. Drag items to arrange them. Choose **Link** and tap two items in order, or drag between their connection points. Click a link to label or delete it. The three dots on each item open its editor.
+
+Clicking a bubble opens its own canvas. The same bubble sits at the centre, and new items there link to it automatically. Use the back arrow or breadcrumbs to go up a level. Parentage is independent of connections. Repeated links, reverse links and cycles are allowed. Deleting a bubble removes its contents and related links, leaving other linked bubbles intact. Undo and redo apply to edits on the current canvas.
+
+The editor bundles React Flow and idb locally. It saves the map, including images, in IndexedDB under `drivesafe-mind-map`. No account or cloud sync is involved. Browser storage limits apply. Before clearing site data or switching browsers, choose **Map options → Export map**. The JSON file includes all nested canvases and images. **Import map** replaces the current map after confirmation. Keep a separate backup of anything you want to retain.
+
 ## Revision tools
 
 Select a dotted abbreviation for its meaning. Search the question bank by subject or by a reference such as **Rule H2** or **Annex 7**. References identify the relevant Highway Code context. Specialist guidance is linked separately where the Code does not give the full answer. The road sign guide follows the five official sections and supports quizzes by category.

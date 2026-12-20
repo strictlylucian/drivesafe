@@ -64,15 +64,20 @@ small{font-size:14px;font-weight:550;display:block;color:var(--muted)}
 .shortcuts svg:last-child{margin-left:auto;width:18px}
 footer.wrap{margin-top:65px;border-top:1px solid var(--line);padding:24px 0 40px;color:var(--muted);font-size:13px}
 footer a{text-decoration:underline}
+@media(max-width:1240px){
+ .wrap.top{width:92%;gap:24px}nav{gap:18px}.region{margin-left:-6px}
+}
 @media(max-width:1100px){
- .wrap{width:92%}.top{gap:32px}nav{gap:20px}.region{margin-left:-12px}
+ .wrap{width:92%}
  .card{padding:18px 21px}.cards{gap:15px}
  .hero p{margin:10px 0 18px}.shortcuts{grid-template-columns:1fr 1fr}
 }
-@media(max-width:950px){
- .mobile{display:flex;padding:8px}.region{margin-left:auto}.top{gap:12px;height:68px}
+@media(max-width:1060px){
+ .mobile{display:flex;padding:8px}.region{margin-left:auto}.wrap.top{gap:12px;height:68px}
  nav{display:none}nav.open{position:absolute;top:100%;left:0;width:100%;height:auto;background:white;box-shadow:0 12px 18px #0001;display:grid;gap:0;padding:8px 4% 14px}
  nav a,nav a:last-child{margin:0;padding:13px 5px}nav [aria-current]:after{display:none}
+}
+@media(max-width:950px){
  .hero{aspect-ratio:3;padding:0 3.4%}.hero h1{font-size:3.95vw}.hero p{font-size:1.8vw}
  .cards h3{font-size:21px}.card p{font-size:15px}.art{width:90px}
 }

@@ -15,7 +15,8 @@ import {Theory,Quiz} from "./Theory"
 import {Practical} from "./Practical"
 import Library from "./Library"
 const Hazard=lazy(()=>import('./Hazard'))
-const pages={"":"Overview",theory:"Theory test",hazard:"Hazard perception",practical:"Practical test",progress:"My progress"}
+const MindMap=lazy(()=>import('./mindmap/MindMap'))
+const pages={"":"Overview",theory:"Theory test",hazard:"Hazard perception",practical:"Practical test",map:"Mind map",progress:"My progress"}
 function App(){
   const [route,navigate]=useState(location.hash.slice(1))
   const [menu,open]=useState(false)
@@ -40,10 +41,11 @@ function App(){
     return ()=>{window.removeEventListener('hashchange',change);window.removeEventListener('click',close);window.removeEventListener('keydown',close)}
   },[])
   const [page,mode]=route.split('/')
-  const Page=({mistakes:Mistakes,library:Library,theory:Theory,quiz:Quiz,hazard:Hazard,practical:Practical,progress:History,saved:Saved,signs:Signs})[page]||Home
+  const Page=({mistakes:Mistakes,library:Library,theory:Theory,quiz:Quiz,hazard:Hazard,practical:Practical,map:MindMap,progress:History,saved:Saved,signs:Signs})[page]||Home
   const active=['quiz','signs','saved','library','mistakes'].includes(page)?'theory':page
-  const session=page==='quiz'||page==='hazard'&&mode
-  return <Glossary key={route}>
+  const session=page==='map'||page==='quiz'||page==='hazard'&&mode
+  const key=page==='map'?page:route
+  return <Glossary key={key}>
     <header><div className="wrap top">
       <a href="#" className="brand"><img width="38" src="./road.svg" alt=""/>DriveSafe</a>
       <nav className={menu?"open":""}>{Object.entries(pages).map(([key,label])=>
@@ -55,7 +57,7 @@ function App(){
       <External path="browse/driving/learning-to-drive">Other vehicle tests</External></div>}</div>
       <button className="mobile" aria-label="Toggle menu" aria-expanded={menu} onClick={()=>{open(!menu);show(false)}}>{menu?<X/>:<Menu/>}</button>
     </div></header>
-    <main className="wrap"><Suspense fallback={<p>Loading road scenes…</p>}><Page key={route} mode={mode} {...progress}/></Suspense></main>
+    <main className={page==='map'?'mapPage':'wrap'}><Suspense fallback={<p>Loading…</p>}><Page key={key} mode={mode} {...progress}/></Suspense></main>
     {!session&&<footer className="wrap"><Terms>Independent GB car practice. DriveSafe is unaffiliated with DVSA and DVLA.</Terms> Original questions and simulations. Traffic signs © Crown copyright. Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>. Guidance checked 16 December 2026.</footer>}
   </Glossary>
 }

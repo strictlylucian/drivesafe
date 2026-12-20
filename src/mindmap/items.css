@@ -1,0 +1,41 @@
+[data-tone=Sky]{--fill:#cce6ff;--ink:#123c6c;--rim:#89b8e6}
+[data-tone=Mint]{--fill:#c4efdf;--ink:#105445;--rim:#80c7ae}
+[data-tone=Apricot]{--fill:#ffe0be;--ink:#763817;--rim:#eab27e}
+[data-tone=Lilac]{--fill:#e4dbff;--ink:#493185;--rim:#b8a5e4}
+[data-tone=Rose]{--fill:#ffd8de;--ink:#752a3a;--rim:#e5a1b1}
+[data-tone=Ink]{--fill:#192533;--ink:#fff;--rim:#192533}
+.mapItem{position:relative;pointer-events:auto;border:1.5px solid var(--rim,#d4dae1);background:var(--fill,#fff);color:var(--ink,#171b20);box-shadow:0 2px 3px #1324370a,0 5px 14px #1324370a;border-radius:16px}
+.mapItem.bubble{border-radius:50px}
+.mapItem.anchor,.mapItem.from{outline:2px solid var(--rim,#1974bf);outline-offset:4px}
+.mapItem.from{outline:3px solid #1974bf}
+.mapItem .itemBody{display:flex;align-items:center;text-align:left;gap:10px;min-height:76px;padding:10px 39px 10px 13px;border-radius:inherit;cursor:pointer}
+.mapItem .itemBody:active{scale:1}
+.mapItem:hover,.mapItem:focus-within{box-shadow:0 0 0 1px var(--rim,#97a6b4),0 6px 20px #13243714}
+.mapItem .itemText{max-width:142px;font-size:17px;font-weight:680;letter-spacing:-.025em;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.itemIcon{background:#ffffffad;display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%}
+[data-tone=Ink] .itemIcon{background:#ffffff20}
+.itemEdit{position:absolute;right:8px;top:calc(50% - 16px);border-radius:50%;display:grid;place-items:center;width:32px;height:32px;opacity:.78}
+.itemEdit:hover,.itemEdit:focus-visible{background:#ffffff70}
+[data-tone=Ink] .itemEdit:hover{background:#ffffff25}
+.itemCount{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);font-size:12px;font-weight:620;white-space:nowrap;color:#56606d;background:#f7f9fb;padding:1px 6px;border-radius:6px;pointer-events:none}
+.mapItem:is(.text,.image) .itemBody{display:block;min-height:60px;width:212px;padding:16px 38px 16px 16px}
+.mapItem.text .itemText{font-size:16px;line-height:1.42;font-weight:470;white-space:pre-wrap;-webkit-line-clamp:6;max-width:100%;letter-spacing:0}
+.mapItem.image .itemBody{padding:8px}
+.mapItem.image img{width:100%;height:124px;object-fit:contain;display:block;border-radius:10px;background:#f6f7f8;outline:1px solid #0001;outline-offset:-1px}
+.mapItem.image .itemText{max-width:162px;font-size:15px;margin:10px 4px 5px;white-space:nowrap;text-overflow:ellipsis;display:block}
+.mapItem.image .itemEdit{top:auto;bottom:6px}
+.mapItem .react-flow__handle{border:2px solid white;background:#357ec1;box-shadow:0 0 0 1px #377fc299;width:13px;height:13px;opacity:0}
+.mapItem:hover .react-flow__handle,.mapCanvas:has(.react-flow__connection) .react-flow__handle{opacity:1}
+.linking .mapItem .react-flow__handle{pointer-events:none;opacity:0}
+.linking .itemBody{cursor:crosshair}
+.mapCanvas .react-flow__edge{cursor:pointer}
+.mapCanvas .react-flow__edge-path{stroke:#8494a0;stroke-width:2}
+.mapCanvas .react-flow__edge:hover .react-flow__edge-path{stroke:#156bb0;stroke-width:3}
+.mapCanvas .react-flow__edge-text{font-size:13px;font-weight:580;fill:#31475f}
+.mapCanvas .react-flow__edge-textbg{fill:white}
+@media(max-width:650px){
+ .mapItem.bubble .itemBody{padding-left:9px;gap:7px;min-height:68px}
+ .mapItem.bubble .itemText{max-width:108px;font-size:16px}
+ .itemIcon{width:34px;height:34px}
+ .itemIcon svg{width:19px}
+}
