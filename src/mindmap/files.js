@@ -16,8 +16,13 @@ export function readMap(data){
     check(entry&&validId(entry.id)&&!ids.has(entry.id))
     const {id,label,kind,parent,position,tone,symbol,image}=entry
     check(position&&[position.x,position.y].every(Number.isFinite))
-    check(['text','image','bubble'].includes(kind)&&typeof label==='string'&&label.trim())
-    const item={id,label,kind,parent,position:{x:position.x,y:position.y}}
+    check(['text','image','bubble','reference'].includes(kind))
+    const item={id,kind,parent,position:{x:position.x,y:position.y}}
+    if(kind==='reference')item.bubbleId=entry.bubbleId
+    else{
+      check(typeof label==='string'&&label.trim())
+      item.label=label
+    }
     if(kind==='bubble'){
       check(tones.includes(tone)&&symbols.includes(symbol))
       Object.assign(item,{tone,symbol})
@@ -32,7 +37,15 @@ export function readMap(data){
   })
   // Each parent chain must terminate at the root. Links can contain arbitrary cycles.
   const verified=new Set([root])
+  const placements=new Set()
   for(const item of items){
+    if(item.kind==='reference'){
+      const original=objects.get(item.bubbleId)
+      check(original?.kind==='bubble'&&original.parent!==item.parent&&original.id!==item.parent)
+      const key=item.parent+':'+item.bubbleId
+      check(!placements.has(key))
+      placements.add(key)
+    }
     const path=new Set()
     let parent=item.parent
     while(!verified.has(parent)){

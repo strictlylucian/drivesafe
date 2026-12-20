@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {ArrowLeft,ChevronRight,Check,Undo2,Redo2,Ellipsis,Download,Upload,HelpCircle,
-  CirclePlus,Type,ImagePlus,Link2,Minus,Plus,Scan,Workflow,FilePlus,X} from 'lucide-react'
+  CirclePlus,Type,ImagePlus,Link2,Minus,Plus,Scan,Workflow,FilePlus,X,Search} from 'lucide-react'
 import {linkTo,root,trail} from './graph.js'
 import {acceptImages,downloadMap} from './files.js'
 
@@ -41,12 +41,19 @@ function More({graph,help,restore,clear}){
 export function MapHeader({state,board,help,restore,clear}){
   const {graph,status,counts,undo,redo}=state
   const path=trail(graph,board)
-  const parent=path.at(-2)
+  const from=history.state?.mapTo===board?history.state.mapFrom:null
+  const previous=from===root?path[0]:graph.items.find(i=>i.id===from&&i.kind==='bubble')
+  const parent=previous??path.at(-2)
   const crumbs=useRef(null)
   useEffect(()=>{crumbs.current.scrollLeft=crumbs.current.scrollWidth},[board,graph])
   return <div className="mapHeader">
     {parent&&<a className="mapBtn mapBack" href={linkTo(parent.id)} aria-label={'Back to '+parent.label}
-      title={'Back to '+parent.label}><ArrowLeft size={19}/></a>}
+      onClick={e=>{
+        if(previous&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+          e.preventDefault()
+          history.back()
+        }
+      }} title={'Back to '+parent.label}><ArrowLeft size={19}/></a>}
     <div className="mapTrail" ref={crumbs} aria-label="Map path">
       {path.map(({id,label},i)=><React.Fragment key={id}>
         {i>0?<ChevronRight size={16}/>:<Workflow size={20}/>}
@@ -60,7 +67,7 @@ export function MapHeader({state,board,help,restore,clear}){
   </div>
 }
 
-export function BottomBar({create,image,linking,source,toggle,zoom,flow,fit}){
+export function BottomBar({create,image,existing,linking,source,toggle,zoom,flow,fit}){
   const file=useRef(null)
   return <>
     <div className="mapZoom mapFloat">
@@ -76,6 +83,7 @@ export function BottomBar({create,image,linking,source,toggle,zoom,flow,fit}){
       </div>}
       <div className="mapTools mapFloat" role="group" aria-label="Add to canvas">
         <button onClick={()=>create('bubble')}><CirclePlus/>Bubble</button>
+        <button onClick={existing} title="Add existing bubble"><Search/>Existing</button>
         <button onClick={()=>create('text')}><Type/>Text</button>
         <button onClick={()=>file.current.click()}><ImagePlus/>Image</button>
         <input type="file" hidden aria-label="Choose image" ref={file} accept={acceptImages}

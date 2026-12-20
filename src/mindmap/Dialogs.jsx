@@ -8,7 +8,9 @@ export function Dialog({title,close,children}){
   useEffect(()=>{
     const el=ref.current
     el.showModal()
-    el.querySelector('[data-focus]')?.select()
+    const input=el.querySelector('[data-focus]')
+    input?.focus()
+    input?.select()
     return ()=>el.close()
   },[])
   return <dialog className="mapDialog" ref={ref} aria-labelledby="mapTitle" onCancel={close}>
@@ -29,16 +31,26 @@ export function Confirm({title,description,action,close,accept}){
   </Dialog>
 }
 
+function removalMessage(graph,item){
+  if(item.source)return 'Both items will stay on this canvas.'
+  const removed=branch(graph,item.id)
+  const count=removed.size-1
+  const shortcuts=graph.items.some(i=>i.kind==='reference'&&!removed.has(i.id)&&removed.has(i.bubbleId))
+  const message=count?'This removes the bubble, the '+count+(count===1?' item':' items')+' inside it and all related links.':
+    'This item and its links will be removed from the canvas.'
+  return shortcuts?message+' Shortcuts to deleted bubbles will also disappear from other canvases.':message
+}
+
 export function Editor({initial,close,submit,remove,graph,board}){
   const [item,set]=useState(initial)
   const [deleting,ask]=useState(false)
   const {id,kind,label,tone,symbol,image}=item
   const isLink=Boolean(item.source)
-  const count=deleting&&!isLink?branch(graph,id).size-1:0
+  if(kind==='reference')return <Confirm title="Remove shortcut?"
+    description={'This removes the shortcut to “'+label+'” and its links here. The original bubble and its contents stay intact.'}
+    action="Remove" close={close} accept={()=>remove(item)}/>
   if(deleting)return <Confirm title={'Delete '+(isLink?'link':kind)+'?'}
-    description={isLink?'Both items will stay on this canvas.':
-      count?'This removes the bubble, the '+count+(count===1?' item':' items')+' inside it and all related links.':
-        'This item and its links will be removed from the canvas.'}
+    description={removalMessage(graph,item)}
     action="Delete" close={()=>ask(false)} accept={()=>remove(item)}/>
   const noun=isLink?'link':kind
   const change=e=>set({...item,label:e.target.value})
@@ -74,7 +86,8 @@ export function Editor({initial,close,submit,remove,graph,board}){
 
 export function Help({close}){
   return <Dialog title="Using your mind map" close={close}>
-    <p>Click a bubble to open its own canvas. It stays in the centre there. Use the back arrow or the path above to return.</p>
+    <p>Click a bubble to open its own canvas. Use the back arrow to return to your last canvas. The path shows where the bubble lives.</p>
+    <p>Choose Existing to search other canvases and add a shortcut. To link it from a specific item, choose Link, tap that item, then choose Existing.</p>
     <p>Drag items to move them. Drag the background to pan. Pinch or scroll to zoom. Fit view brings everything back.</p>
     <p>Choose Link and tap two items in order, or drag between their dots. Click a line to label or delete it. Links never change what’s inside a bubble.</p>
     <p>Use the three dots to edit or delete an item. You can paste an image or drop one on the canvas.</p>

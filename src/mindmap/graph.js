@@ -18,8 +18,14 @@ export function starter(compact=false){
 }
 
 export function pageOf(graph,board){
-  const anchor=graph.items.find(item=>item.id===board&&item.kind==='bubble')
-  const children=graph.items.filter(item=>item.parent===board)
+  const byId=new Map(graph.items.map(item=>[item.id,item]))
+  const anchor=byId.get(board)
+  const children=graph.items.filter(item=>item.parent===board).map(item=>{
+    if(item.kind!=='reference')return item
+    // The placement owns its position and wires. Its appearance comes from the original.
+    const {label,tone,symbol}=byId.get(item.bubbleId)
+    return {...item,label,tone,symbol}
+  })
   // The anchor points to the original object, but its outer position stays on its parent canvas.
   return {anchor,nodes:anchor?[{...anchor,position:{x:0,y:0}},...children]:children,
     links:graph.links.filter(link=>link.board===board)}
@@ -30,6 +36,23 @@ export function trail(graph,board){
   const path=[]
   for(let item=byId.get(board);item;item=byId.get(item.parent))path.push(item)
   return [{id:root,label:'Mind map'},...path.reverse()]
+}
+
+export function availableBubbles(graph,board){
+  const present=new Set([board])
+  for(const item of graph.items){
+    if(item.parent===board)present.add(item.bubbleId??item.id)
+  }
+  return graph.items.filter(item=>item.kind==='bubble'&&!present.has(item.id))
+}
+
+export function addReference(graph,board,bubbleId,position,source){
+  if(board!==root&&!graph.items.some(i=>i.kind==='bubble'&&i.id===board))throw Error('Unknown canvas.')
+  if(!availableBubbles(graph,board).some(item=>item.id===bubbleId))throw Error('Bubble unavailable on this canvas.')
+  const item={id:crypto.randomUUID(),kind:'reference',parent:board,bubbleId,position}
+  const next={...graph,items:graph.items.concat(item)}
+  const from=source??(board===root?null:board)
+  return from?connect(next,board,from,item.id):next
 }
 
 export function branch(graph,id){
@@ -45,6 +68,9 @@ export function branch(graph,id){
 
 export function removeItem(graph,id){
   const ids=branch(graph,id)
+  for(const item of graph.items){
+    if(item.kind==='reference'&&ids.has(item.bubbleId))ids.add(item.id)
+  }
   return {...graph,items:graph.items.filter(item=>!ids.has(item.id)),
     links:graph.links.filter(l=>!ids.has(l.source)&&!ids.has(l.target)&&!ids.has(l.board))}
 }

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {blank,connect,lanes,pageOf,positionFor,removeItem,root,starter,trail} from '../src/mindmap/graph.js'
+import {addReference,availableBubbles,blank,connect,lanes,pageOf,positionFor,removeItem,root,starter,trail} from '../src/mindmap/graph.js'
 import {readMap} from '../src/mindmap/files.js'
 
 function bubble(id,parent=root){
@@ -72,4 +72,52 @@ test('new items find a free spot even on a populated canvas',()=>{
     assert.ok(items.every(n=>Math.abs(n.position.x-position.x)>=260||Math.abs(n.position.y-position.y)>=190))
     items.push({...bubble(String(i)),position})
   }
+})
+
+test('C can show a live shortcut to A without moving A or changing its contents',()=>{
+  const original=sample()
+  original.items.push(bubble('F','A'))
+  const graph=addReference(original,'C','A',{x:340,y:200})
+  const ref=graph.items.at(-1)
+  assert.equal(ref.bubbleId,'A')
+  assert.equal(ref.label,undefined)
+  assert.deepEqual(pageOf(graph,root),pageOf(original,root))
+  assert.deepEqual(pageOf(graph,'A'),pageOf(original,'A'))
+  assert.deepEqual(trail(graph,'A').map(i=>i.id),[root,'A'])
+  assert.equal(graph.links.at(-1).source,'C')
+  assert.equal(graph.links.at(-1).target,ref.id)
+  const renamed={...graph,items:graph.items.map(i=>i.id==='A'?{...i,label:'New name',tone:'Rose'}:i)}
+  const shortcut=pageOf(renamed,'C').nodes.at(-1)
+  assert.equal(shortcut.label,'New name')
+  assert.equal(shortcut.tone,'Rose')
+  assert.deepEqual(shortcut.position,{x:340,y:200})
+  assert.deepEqual(removeItem(graph,ref.id),original)
+  assert.deepEqual(readMap(JSON.parse(JSON.stringify(graph))),graph)
+})
+
+test('shortcuts can link back to ancestors and use a chosen source without forming ownership cycles',()=>{
+  let graph=addReference(sample(),'D','C',{x:1,y:2},'E')
+  assert.equal(graph.links.at(-1).source,'E')
+  graph=addReference(graph,'C','E',{x:3,y:4})
+  assert.deepEqual(availableBubbles(graph,'C').map(i=>i.id),['A','B'])
+  for(const id of ['C','D','E','unknown'])assert.throws(()=>addReference(graph,'C',id,{x:0,y:0}))
+  const restored=readMap(graph)
+  const reduced=removeItem(restored,'D')
+  assert.deepEqual(reduced.items.map(i=>i.id),['A','B','C'])
+  assert.equal(reduced.links.length,2)
+  assert.deepEqual(readMap(reduced),reduced)
+})
+
+test('removing a target cleans up every shortcut and local wire, including root shortcuts',()=>{
+  const original=sample()
+  let graph=addReference(original,root,'E',{x:12,y:50})
+  const shortcut=graph.items.at(-1)
+  graph=connect(graph,root,'A',shortcut.id)
+  graph=addReference(graph,'B','E',{x:25,y:36})
+  assert.deepEqual(removeItem(graph,'E'),removeItem(original,'E'))
+  for(const bubbleId of ['missing','B',shortcut.id,'A']){
+    const items=graph.items.map(i=>i.id===shortcut.id?{...i,bubbleId}:i)
+    assert.throws(()=>readMap({...graph,items}))
+  }
+  assert.throws(()=>readMap({...graph,items:[...graph.items,{...shortcut,id:'duplicate'}]}))
 })

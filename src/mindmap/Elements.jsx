@@ -1,6 +1,6 @@
 import React,{createContext,useContext} from 'react'
 import {BaseEdge,Handle,MarkerType,Position,getBezierPath} from '@xyflow/react'
-import {Circle,Car,Book,Signpost,Eye,Calendar,Flag,Star,Lightbulb,Target,Ellipsis} from 'lucide-react'
+import {Circle,Car,Book,Signpost,Eye,Calendar,Flag,Star,Lightbulb,Target,Ellipsis,Link2} from 'lucide-react'
 import {lanes} from './graph.js'
 
 export const icons={Circle,Car,Book,Signpost,Eye,Calendar,Flag,Star,Lightbulb,Target}
@@ -11,17 +11,18 @@ function Item({data,id}){
   const {activate,edit,linking,source}=useContext(Actions)
   const {kind,label,tone,symbol,image}=item
   const Icon=icons[symbol]
-  const bubble=kind==='bubble'
+  const shortcut=kind==='reference'
+  const bubble=kind==='bubble'||shortcut
   const action=linking?'Link':bubble&&!anchor?'Open':'Edit'
-  return <div className={'mapItem '+kind+(anchor?' anchor':'')+(source===id?' from':'')} data-tone={tone}>
+  return <div className={'mapItem '+(shortcut?'bubble shortcut':kind)+(anchor?' anchor':'')+(source===id?' from':'')} data-tone={tone}>
     <button type="button" className="itemBody" aria-label={action+' '+label}
-      title={label} onClick={()=>activate(item)}>
-      {bubble&&<span className="itemIcon"><Icon size={23}/></span>}
+      title={shortcut?'Open original bubble · '+label:label} onClick={()=>activate(item)}>
+      {bubble&&<span className="itemIcon"><Icon size={23}/>{shortcut&&<span className="shortcutMark"><Link2 size={13}/></span>}</span>}
       {image&&<img draggable="false" src={image} alt=""/>}
       <span className="itemText">{label}</span>
     </button>
     {!linking&&<button type="button" className="itemEdit nodrag" aria-label={'Options for '+label}
-      title={anchor?'Edit bubble':'Edit or delete'} onClick={()=>edit(item)}><Ellipsis size={18}/></button>}
+      title={shortcut?'Remove shortcut':anchor?'Edit bubble':'Edit or delete'} onClick={()=>edit(item)}><Ellipsis size={18}/></button>}
     {count>0&&<span className="itemCount">{count} inside</span>}
     {Object.values(Position).map(position=>
       <Handle key={position} id={position} type="source" position={position} title="Drag to connect"/>)}

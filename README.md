@@ -16,7 +16,9 @@ Answers, saved questions, checklist items and results are stored in local storag
 
 [Open the map](https://strictlylucian.github.io/drivesafe/#map) to edit the driving test example or choose **Start blank**. Use the bottom toolbar to add bubbles, text and images. You can also paste or drop an image. Drag items to arrange them. Choose **Link** and tap two items in order, or drag between their connection points. Click a link to label or delete it. The three dots on each item open its editor.
 
-Clicking a bubble opens its own canvas. The same bubble sits at the centre, and new items there link to it automatically. Use the back arrow or breadcrumbs to go up a level. Parentage is independent of connections. Repeated links, reverse links and cycles are allowed. Deleting a bubble removes its contents and related links, leaving other linked bubbles intact. Undo and redo apply to edits on the current canvas.
+Clicking a bubble opens its own canvas. The same bubble sits at the centre, and new items there link to it automatically. Use the back arrow to retrace your visit or the breadcrumbs to follow the original parent path. Parentage is independent of connections. Repeated links, reverse links and cycles are allowed. Undo and redo apply to edits on the current canvas.
+
+Choose **Existing** in the bottom toolbar to find a bubble from another canvas by name. Its shortcut opens the original canvas and reflects changes to the original name, colour and icon. To connect from a specific item, choose **Link**, select that item, then choose **Existing**. Moving or removing the shortcut only affects this canvas. Deleting the original removes its contents, shortcuts and related links everywhere.
 
 The editor bundles React Flow and idb locally. It saves the map, including images, in IndexedDB under `drivesafe-mind-map`. No account or cloud sync is involved. Browser storage limits apply. Before clearing site data or switching browsers, choose **Map options → Export map**. The JSON file includes all nested canvases and images. **Import map** replaces the current map after confirmation. Keep a separate backup of anything you want to retain.
 

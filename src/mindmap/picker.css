@@ -1,0 +1,15 @@
+.bubbleSearch{margin-top:16px;position:relative}
+.bubbleSearch>svg{position:absolute;top:50%;transform:translateY(-50%);left:14px;color:#63707f;pointer-events:none}
+.mapDialog .bubbleSearch input{padding-left:42px}
+.bubbleResults{overflow:auto;max-height:min(42dvh,340px);margin-block:12px;overscroll-behavior:contain}
+.bubbleResults button{display:flex;width:100%;gap:13px;text-align:left;align-items:center;padding:11px 9px;border-radius:14px}
+.bubbleResults button:hover,.bubbleResults button:focus-visible{background:#eff4f8;outline-offset:-3px}
+.bubbleResults button>span:first-child{display:grid;place-items:center;width:39px;height:39px;color:var(--ink);background:var(--fill);border-radius:50%;flex:none}
+.bubbleResults button>span:nth-child(2){overflow-wrap:anywhere}
+.bubbleResults small{font-size:13px;font-weight:480}
+.bubbleResults button>svg{margin-left:auto}
+.bubbleResults p{padding:12px 6px}
+.mapDialog .pickerNote{border-top:1px solid var(--line);padding-top:14px;color:var(--muted);font-size:14px}
+.shortcut .itemIcon{position:relative}
+.shortcutMark{position:absolute;bottom:-4px;right:-4px;width:20px;height:20px;display:grid;place-items:center;background:var(--ink);color:var(--fill);border-radius:50%;border:1px solid var(--fill);transform:rotate(-35deg)}
+.shortcut .shortcutMark svg{width:13px;stroke-width:2.4}

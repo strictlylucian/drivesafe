@@ -1,19 +1,22 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react'
 import {ReactFlow,Background,ConnectionMode} from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import {root,linkTo,blank,connect,pageOf,positionFor,removeItem,starter} from './graph.js'
+import {root,linkTo,blank,connect,pageOf,positionFor,removeItem,starter,addReference} from './graph.js'
 import {loadMap,loadImage} from './files.js'
 import {useMap} from './useMap.js'
 import {Actions,nodeTypes,edgeTypes,wires} from './Elements'
 import {Dialog,Editor,Confirm,Help} from './Dialogs'
 import {BottomBar,MapHeader} from './Toolbar'
+import BubblePicker from './BubblePicker'
 import './map.css'
 import './items.css'
 
 const origin=[.5,.5]
 function fitOptions(){
   const small=window.innerHeight<=540
-  return {padding:{top:small?10:50,bottom:small?62:112,left:20,right:20},minZoom:.08,maxZoom:1}
+  const stacked=window.innerWidth<=1070
+  const padding={top:small?10:stacked?34:50,bottom:small?62:stacked?188:112,left:20,right:20}
+  return {padding,minZoom:.08,maxZoom:1}
 }
 function model(graph,board){
   const {nodes,links}=pageOf(graph,board)
@@ -21,7 +24,7 @@ function model(graph,board){
   for(const item of graph.items)counts.set(item.parent,(counts.get(item.parent)??0)+1)
   return {links,nodes:nodes.map(item=>({
     id:item.id,type:'item',position:item.position,draggable:item.id!==board,
-    data:{item,anchor:item.id===board,count:item.id===board?0:counts.get(item.id)}
+    data:{item,anchor:item.id===board,count:item.id===board?0:counts.get(item.bubbleId??item.id)}
   }))}
 }
 
@@ -70,7 +73,11 @@ function Board({state,board,views}){
     if(linking){
       if(source)addLink(source,item.id)
       else pick(item.id)
-    }else if(item.kind==='bubble'&&item.id!==board)location.hash=linkTo(item.id)
+    }else if(item.kind==='reference'||(item.kind==='bubble'&&item.id!==board)){
+      const target=item.bubbleId??item.id
+      location.hash=linkTo(target)
+      history.replaceState({mapFrom:board,mapTo:target},'')
+    }
     else edit(item)
   }
   function dropNode(_,node){
@@ -88,9 +95,12 @@ function Board({state,board,views}){
       const bounds=canvas.current.getBoundingClientRect()
       const centre=flow.current.screenToFlowPosition({x:bounds.left+bounds.width/2,y:bounds.top+bounds.height/2})
       const position=positionFor(base.nodes,centre,bounds.width<=650)
-      const node={...item,position,id:crypto.randomUUID(),parent:board}
-      const next={...graph,items:graph.items.concat(node)}
-      change(board===root?next:connect(next,board,board,node.id))
+      if(item.kind==='reference')change(addReference(graph,board,item.bubbleId,position,source))
+      else{
+        const node={...item,position,id:crypto.randomUUID(),parent:board}
+        const next={...graph,items:graph.items.concat(node)}
+        change(board===root?next:connect(next,board,board,node.id))
+      }
       const {x,y}=flow.current.flowToScreenPosition(position)
       if(!nodes.length||x<bounds.left+140||x>bounds.right-140||y<bounds.top+90||y>bounds.bottom-195)fitNext()
     }
@@ -158,9 +168,11 @@ function Board({state,board,views}){
         <p>Add an idea below or <button onClick={()=>replace(starter(window.innerWidth<=650))}>use the driving test example</button>.</p>
       </div>}
       {board!==root&&nodes.length===1&&<p className="mapHint">Add a bubble, text or an image to connect it here.</p>}
-      <BottomBar create={create} image={image} linking={linking} source={source}
+      <BottomBar create={create} image={image} existing={()=>show({picker:true})} linking={linking} source={source}
         toggle={()=>linking?cancelLink():link(true)} zoom={zoom} flow={flow} fit={fit}/>
     </div>
+    {dialog?.picker&&<BubblePicker graph={graph} board={board} close={close}
+      add={bubbleId=>submit({kind:'reference',bubbleId})}/>}
     {dialog?.item&&<Editor initial={dialog.item} board={board} graph={graph} close={close}
       submit={submit} remove={remove}/>}
     {dialog?.help&&<Help close={close}/>}
