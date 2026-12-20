@@ -1,7 +1,8 @@
 import React,{useEffect,useRef,useState} from 'react'
 import {ArrowLeft,ChevronRight,Check,Undo2,Redo2,Ellipsis,Download,Upload,HelpCircle,
-  CirclePlus,Type,ImagePlus,Link2,Minus,Plus,Scan,Workflow,FilePlus,X,Search} from 'lucide-react'
-import {linkTo,root,trail} from './graph.js'
+  CirclePlus,Type,ImagePlus,Link2,Minus,Plus,Scan,FolderOpen,Copy,FilePlus,X,Search} from 'lucide-react'
+import {root,trail} from './graph.js'
+import {mapLink} from './maps.js'
 import {acceptImages,downloadMap} from './files.js'
 
 function IconButton({icon:Icon,title,...props}){
@@ -10,7 +11,7 @@ function IconButton({icon:Icon,title,...props}){
   </button>
 }
 
-function More({graph,help,restore,clear}){
+function More({graph,name,help,restore,clear,duplicate}){
   const [open,set]=useState(false)
   const menu=useRef(null),file=useRef(null)
   useEffect(()=>{
@@ -30,7 +31,8 @@ function More({graph,help,restore,clear}){
     <input type="file" hidden accept=".json,application/json" aria-label="Import map file" ref={file}
       onChange={e=>{const f=e.target.files[0];e.target.value='';if(f)restore(f)}}/>
     {open&&<div className="mapMenu" onClick={()=>set(false)}>
-      <button onClick={()=>downloadMap(graph)}><Download/>Export map</button>
+      <button onClick={duplicate}><Copy/>Duplicate map</button>
+      <button onClick={()=>downloadMap(graph,name)}><Download/>Export map</button>
       <button onClick={()=>file.current.click()}><Upload/>Import map</button>
       <button onClick={help}><HelpCircle/>How to use</button>
       {clear&&<button onClick={clear}><FilePlus/>Start blank</button>}
@@ -38,16 +40,17 @@ function More({graph,help,restore,clear}){
   </div>
 }
 
-export function MapHeader({state,board,help,restore,clear}){
-  const {graph,status,counts,undo,redo}=state
-  const path=trail(graph,board)
-  const from=history.state?.mapTo===board?history.state.mapFrom:null
+export function MapHeader({state,board,help,restore,clear,maps,duplicate}){
+  const {graph,status,counts,undo,redo,mapId,name}=state
+  const path=trail(graph,board,name)
+  const from=history.state?.mapId===mapId&&history.state.mapTo===board?history.state.mapFrom:null
   const previous=from===root?path[0]:graph.items.find(i=>i.id===from&&i.kind==='bubble')
   const parent=previous??path.at(-2)
   const crumbs=useRef(null)
   useEffect(()=>{crumbs.current.scrollLeft=crumbs.current.scrollWidth},[board,graph])
   return <div className="mapHeader">
-    {parent&&<a className="mapBtn mapBack" href={linkTo(parent.id)} aria-label={'Back to '+parent.label}
+    <button className="mapBtn mapSwitch" onClick={maps} aria-haspopup="dialog"><FolderOpen size={18}/>Maps</button>
+    {parent&&<a className="mapBtn mapBack" href={mapLink(mapId,parent.id)} aria-label={'Back to '+parent.label}
       onClick={e=>{
         if(previous&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
           e.preventDefault()
@@ -56,14 +59,14 @@ export function MapHeader({state,board,help,restore,clear}){
       }} title={'Back to '+parent.label}><ArrowLeft size={19}/></a>}
     <div className="mapTrail" ref={crumbs} aria-label="Map path">
       {path.map(({id,label},i)=><React.Fragment key={id}>
-        {i>0?<ChevronRight size={16}/>:<Workflow size={20}/>}
-        {i===path.length-1?<h1 title={label}>{label}</h1>:<a href={linkTo(id)} title={label}>{label}</a>}
+        {i>0&&<ChevronRight size={16}/>}
+        {i===path.length-1?<h1 title={label}>{label}</h1>:<a href={mapLink(mapId,id)} title={label}>{label}</a>}
       </React.Fragment>)}
     </div>
     <div className="mapStatus" role="status">{status==='Saved locally'&&<Check size={15}/>}{status}</div>
     <IconButton title="Undo" icon={Undo2} onClick={undo} disabled={!counts[0]}/>
     <IconButton title="Redo" icon={Redo2} onClick={redo} disabled={!counts[1]}/>
-    <More graph={graph} help={help} restore={restore} clear={board===root&&graph.items.length?clear:null}/>
+    <More graph={graph} name={name} duplicate={duplicate} help={help} restore={restore} clear={board===root&&graph.items.length?clear:null}/>
   </div>
 }
 

@@ -16,7 +16,7 @@ import {Practical} from "./Practical"
 import Library from "./Library"
 const Hazard=lazy(()=>import('./Hazard'))
 const MindMap=lazy(()=>import('./mindmap/MindMap'))
-const pages={"":"Overview",theory:"Theory test",hazard:"Hazard perception",practical:"Practical test",map:"Mind map",progress:"My progress"}
+const pages={"":"Overview",theory:"Theory test",hazard:"Hazard perception",practical:"Practical test",map:"Mind maps",progress:"My progress"}
 function App(){
   const [route,navigate]=useState(location.hash.slice(1))
   const [menu,open]=useState(false)
@@ -40,7 +40,8 @@ function App(){
     window.addEventListener('keydown',close)
     return ()=>{window.removeEventListener('hashchange',change);window.removeEventListener('click',close);window.removeEventListener('keydown',close)}
   },[])
-  const [page,mode]=route.split('/')
+  const [page,section]=route.split('/')
+  const mode=page==='map'?route.slice(4):section
   const Page=({mistakes:Mistakes,library:Library,theory:Theory,quiz:Quiz,hazard:Hazard,practical:Practical,map:MindMap,progress:History,saved:Saved,signs:Signs})[page]||Home
   const active=['quiz','signs','saved','library','mistakes'].includes(page)?'theory':page
   const session=page==='map'||page==='quiz'||page==='hazard'&&mode

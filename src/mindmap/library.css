@@ -1,0 +1,31 @@
+.mapHeader .mapSwitch{gap:7px;padding:0 12px;background:#eef2f6;color:#253952;font-size:14px;font-weight:650;margin-right:8px}
+.mapHeader .mapSwitch:hover:enabled{background:#dee7f1}
+.mapList{margin:12px -4px;overflow:auto;max-height:min(44dvh,380px);overscroll-behavior:contain}
+.mapRow,.mapOpen{display:flex;align-items:center}
+.mapRow{border-radius:12px;padding:3px;margin-bottom:4px}
+.mapRow[data-current=true]{background:#e5f2ff;color:#164d86}
+.mapRow:not([data-current=true]):hover{background:#f5f7f9}
+.mapRow button:focus-visible{outline-offset:-3px}
+.mapRow .mapBtn:hover:enabled{background:#0001}
+.mapRow .mapBtn:last-child:hover{color:#a62b16}
+.mapOpen{flex:1;min-width:0;padding:12px 8px;gap:10px;text-align:left;font-weight:620;border-radius:10px}
+.mapOpen span,.mapDelete{overflow-wrap:anywhere}
+.mapOpen svg{flex:none}
+.mapOpen:hover span{text-decoration:underline}
+.mapListFooter{border-top:1px solid var(--line);padding-top:16px;gap:12px}
+.mapListFooter span{font-size:13px;color:var(--muted)}
+.mapListFooter button{white-space:nowrap}
+.mapDialog .mapListError{color:#a62b16}
+@media(max-width:720px){
+ .mapHeader .mapSwitch{gap:4px;padding:0 8px;margin-right:3px}
+ .mapHeader .mapTrail h1,.mapHeader .mapTrail a{max-width:calc(100vw - 270px)}
+ .mapHeader .mapSwitch+.mapTrail h1{max-width:100%}
+}
+@media(max-width:520px){
+ .mapHeader .mapTrail a,.mapHeader .mapTrail svg{display:none}
+ .mapHeader .mapTrail h1{max-width:100%}
+}
+.mapWelcome{text-align:center;padding:12vh 16px}
+.mapWelcome p{margin-block:12px}
+.mapWelcome .mapActions{justify-content:center;flex-wrap:wrap}
+.mapWelcome .btn{gap:8px;padding-inline:16px}

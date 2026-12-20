@@ -1,7 +1,6 @@
 export const root='root'
 export const tones=['Sky','Mint','Apricot','Lilac','Rose','Ink']
 export const symbols=['Circle','Car','Book','Signpost','Eye','Calendar','Flag','Star','Lightbulb','Target']
-export const linkTo=id=>id===root?'#map':'#map/'+id
 export const blank=()=>({version:1,items:[],links:[]})
 
 export function starter(compact=false){
@@ -31,11 +30,11 @@ export function pageOf(graph,board){
     links:graph.links.filter(link=>link.board===board)}
 }
 
-export function trail(graph,board){
+export function trail(graph,board,name='Mind map'){
   const byId=new Map(graph.items.map(item=>[item.id,item]))
   const path=[]
   for(let item=byId.get(board);item;item=byId.get(item.parent))path.push(item)
-  return [{id:root,label:'Mind map'},...path.reverse()]
+  return [{id:root,label:name},...path.reverse()]
 }
 
 export function availableBubbles(graph,board){

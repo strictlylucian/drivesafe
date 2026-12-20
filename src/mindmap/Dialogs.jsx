@@ -86,11 +86,12 @@ export function Editor({initial,close,submit,remove,graph,board}){
 
 export function Help({close}){
   return <Dialog title="Using your mind map" close={close}>
+    <p>Choose Maps to create, switch, rename or delete maps. In Map options, Duplicate map makes an independent copy of the whole map.</p>
     <p>Click a bubble to open its own canvas. Use the back arrow to return to your last canvas. The path shows where the bubble lives.</p>
     <p>Choose Existing to search other canvases and add a shortcut. To link it from a specific item, choose Link, tap that item, then choose Existing.</p>
     <p>Drag items to move them. Drag the background to pan. Pinch or scroll to zoom. Fit view brings everything back.</p>
     <p>Choose Link and tap two items in order, or drag between their dots. Click a line to label or delete it. Links never change what’s inside a bubble.</p>
     <p>Use the three dots to edit or delete an item. You can paste an image or drop one on the canvas.</p>
-    <p>This map is saved only in this browser. Export a copy before clearing site data or switching browsers. Import it on the other device to continue.</p>
+    <p>Maps are saved only in this browser. Export each map before clearing site data or switching browsers. Importing a file adds a separate map.</p>
   </Dialog>
 }

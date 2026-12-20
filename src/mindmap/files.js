@@ -75,9 +75,11 @@ export async function checkImage(src){
 }
 
 export async function loadMap(file){
-  const graph=readMap(JSON.parse(await file.text()))
+  const data=JSON.parse(await file.text())
+  const graph=readMap(data)
   for(const item of graph.items)if(item.kind==='image')await checkImage(item.image)
-  return graph
+  const name=typeof data.name==='string'&&data.name.trim()?data.name.trim():file.name.replace(/\.json$/i,'')
+  return {name,graph}
 }
 
 export async function loadImage(file){
@@ -92,12 +94,12 @@ export async function loadImage(file){
   return src
 }
 
-export function downloadMap(graph){
-  const file=new Blob([JSON.stringify(graph)],{type:'application/json'})
+export function downloadMap(graph,name){
+  const file=new Blob([JSON.stringify({...graph,name})],{type:'application/json'})
   const href=URL.createObjectURL(file)
   const a=document.createElement('a')
   a.href=href
-  a.download='drivesafe-mind-map.json'
+  a.download='drivesafe-'+name.replace(/[^\p{L}\p{N}_-]+/gu,'-').toLowerCase()+'.json'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(href),30000)
 }

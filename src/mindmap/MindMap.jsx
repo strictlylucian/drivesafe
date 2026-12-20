@@ -1,7 +1,9 @@
 import React,{useEffect,useMemo,useRef,useState} from 'react'
 import {ReactFlow,Background,ConnectionMode} from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
-import {root,linkTo,blank,connect,pageOf,positionFor,removeItem,starter,addReference} from './graph.js'
+import {root,blank,connect,pageOf,positionFor,removeItem,starter,addReference} from './graph.js'
+import {mapLink,mapRoute} from './maps.js'
+import MapLibrary,{LastMap} from './MapLibrary'
 import {loadMap,loadImage} from './files.js'
 import {useMap} from './useMap.js'
 import {Actions,nodeTypes,edgeTypes,wires} from './Elements'
@@ -29,7 +31,7 @@ function model(graph,board){
 }
 
 function Board({state,board,views}){
-  const {graph,change,example,error,retry}=state
+  const {mapId,graph,change,example,error,retry}=state
   const [dialog,show]=useState(null)
   const [linking,link]=useState(false),[source,pick]=useState(null)
   const canvas=useRef(null),flow=useRef(null)
@@ -54,7 +56,7 @@ function Board({state,board,views}){
     }catch(e){show({error:e.message})}
   }
   async function restore(file){
-    try{show({replace:await loadMap(file)})}
+    try{show({library:{mode:'import',...await loadMap(file)}})}
     catch(e){show({error:e.message})}
   }
   function replace(next){
@@ -62,7 +64,7 @@ function Board({state,board,views}){
     change(next)
     close()
     cancelLink()
-    if(board!==root)location.hash=linkTo(root)
+    if(board!==root)location.hash=mapLink(mapId)
     else fitNext()
   }
   function addLink(from,to){
@@ -75,8 +77,8 @@ function Board({state,board,views}){
       else pick(item.id)
     }else if(item.kind==='reference'||(item.kind==='bubble'&&item.id!==board)){
       const target=item.bubbleId??item.id
-      location.hash=linkTo(target)
-      history.replaceState({mapFrom:board,mapTo:target},'')
+      location.hash=mapLink(mapId,target)
+      history.replaceState({mapId,mapFrom:board,mapTo:target},'')
     }
     else edit(item)
   }
@@ -137,6 +139,8 @@ function Board({state,board,views}){
 
   return <section className="mapEditor" aria-label="Mind map editor">
     <MapHeader state={state} board={board} help={()=>show({help:true})} restore={restore}
+      maps={()=>show({library:{mode:'list'}})}
+      duplicate={()=>show({library:{mode:'copy',name:'Copy of '+state.name,graph}})}
       clear={()=>show({replace:blank()})}/>
     {error&&<div className="mapError" role="alert">Changes not saved. {error} <button onClick={retry}>Retry</button></div>}
     <div className={'mapCanvas'+(linking?' linking':'')} ref={canvas}
@@ -171,28 +175,33 @@ function Board({state,board,views}){
       <BottomBar create={create} image={image} existing={()=>show({picker:true})} linking={linking} source={source}
         toggle={()=>linking?cancelLink():link(true)} zoom={zoom} flow={flow} fit={fit}/>
     </div>
-    {dialog?.picker&&<BubblePicker graph={graph} board={board} close={close}
+    {dialog?.library&&<MapLibrary state={state} initial={dialog.library} close={close}/>}
+    {dialog?.picker&&<BubblePicker graph={graph} board={board} mapName={state.name} close={close}
       add={bubbleId=>submit({kind:'reference',bubbleId})}/>}
     {dialog?.item&&<Editor initial={dialog.item} board={board} graph={graph} close={close}
       submit={submit} remove={remove}/>}
     {dialog?.help&&<Help close={close}/>}
-    {dialog?.replace&&<Confirm title={dialog.replace.items.length?'Import map?':'Start blank?'}
+    {dialog?.replace&&<Confirm title="Start blank?"
       description="This will replace the entire map, including the contents of every bubble. Export a copy first if you want to keep it."
-      action={dialog.replace.items.length?'Import':'Start blank'} close={close} accept={()=>replace(dialog.replace)}/>}
+      action="Start blank" close={close} accept={()=>replace(dialog.replace)}/>}
     {dialog?.error&&<Dialog title="Couldn’t open file" close={close}><p role="alert">{dialog.error}</p></Dialog>}
   </section>
 }
 
 export default function MindMap({mode}){
-  const board=mode||root
-  const state=useMap(board)
+  const route=mapRoute(mode)
+  return route?<MapEditor key={route.id} mapId={route.id} board={route.board}/>:<LastMap/>
+}
+
+function MapEditor({mapId,board}){
+  const state=useMap(mapId,board)
   const views=useRef(new Map())
-  if(!state.graph)return <div className="page">
-    {state.error?<p role="alert">Couldn’t open local storage. {state.error}</p>:<p>Opening your map…</p>}
+  if(!state.graph)return <div className="mapWelcome">
+    {state.error?<><p role="alert">{state.error}</p><a className="btn" href="#map">My mind maps</a></>:<p>Opening your map…</p>}
   </div>
   if(board!==root&&!state.graph.items.some(n=>n.id===board&&n.kind==='bubble')){
-    return <div className="page"><h2>Bubble unavailable</h2><p>This bubble isn’t in this browser’s map.</p>
-      <a className="btn" href="#map">Back to mind map</a></div>
+    return <div className="mapWelcome"><h2>Bubble unavailable</h2><p>This bubble isn’t in this browser’s map.</p>
+      <a className="btn" href={mapLink(mapId)}>Back to mind map</a></div>
   }
   return <Board key={board} state={state} board={board} views={views.current}/>
 }

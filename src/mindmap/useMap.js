@@ -1,25 +1,27 @@
 import {useEffect,useRef,useState} from 'react'
 import {load,save} from './storage.js'
 
-export function useMap(board){
+export function useMap(mapId,board){
   const disk=useRef(null),sequence=useRef(0)
   const history=useRef({past:[],future:[]})
   const [graph,setGraph]=useState(null)
+  const [name,setName]=useState('')
   const [status,setStatus]=useState('Loading…')
   const [error,setError]=useState('')
   const [example,setExample]=useState(false)
   const [counts,setCounts]=useState([0,0])
   useEffect(()=>{
     let active=true
-    load().then(snapshot=>{
+    load(mapId).then(snapshot=>{
       if(!active)return
       disk.current=snapshot
+      setName(snapshot.name)
       setGraph(snapshot.graph)
       setExample(!snapshot.revision)
       setStatus(snapshot.revision?'Saved locally':'Local example')
     }).catch(e=>{if(active)setError(e.message)})
     return ()=>{active=false}
-  },[])
+  },[mapId])
   useEffect(()=>{
     history.current={past:[],future:[]}
     setCounts([0,0])
@@ -56,5 +58,5 @@ export function useMap(board){
   function redo(){
     if(history.current.future.length)change(history.current.future.pop(),'redo')
   }
-  return {graph,status,error,example,counts,change,undo,redo,retry:()=>write(graph)}
+  return {mapId,name,setName,graph,status,error,example,counts,change,undo,redo,retry:()=>write(graph)}
 }

@@ -5,9 +5,9 @@ import {icons} from './Elements'
 import {availableBubbles,root} from './graph.js'
 import './picker.css'
 
-function choices(graph,board){
+function choices(graph,board,mapName){
   const byId=new Map(graph.items.map(item=>[item.id,item]))
-  const paths=new Map([[root,'Mind map']])
+  const paths=new Map([[root,mapName]])
   function path(id){
     const missing=[]
     while(!paths.has(id)){
@@ -27,9 +27,9 @@ function choices(graph,board){
   })).sort((a,b)=>a.name.localeCompare(b.name)||a.path.localeCompare(b.path))
 }
 
-export default function BubblePicker({graph,board,add,close}){
+export default function BubblePicker({graph,board,mapName,add,close}){
   const [query,type]=useState('')
-  const options=useMemo(()=>choices(graph,board),[graph,board])
+  const options=useMemo(()=>choices(graph,board,mapName),[graph,board,mapName])
   const term=query.trim().toLowerCase()
   const results=options.filter(item=>item.name.includes(term))
     .sort((a,b)=>Number(b.name.startsWith(term))-Number(a.name.startsWith(term)))
